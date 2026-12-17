@@ -1,7 +1,7 @@
 # EPISODE STORE（配信サイト）
 
-自作アプリの配信サイト「EPISODE STORE」。現在はホロちゅーぶ!! を配布中
-（今後ほかのアプリも追加予定）。アプリストアの詳細ページ風レイアウトの静的サイトで、
+自作アプリの配信サイト「EPISODE STORE」。現在はホロちゅーぶ!! と
+ラブライブ！info を配布中。アプリストアの詳細ページ風レイアウトの静的サイトで、
 外部依存なし。そのまま https の静的ホスティングに置けます。
 非公式ファンアプリである旨をページ内に明記しています（公式ストアの名称・ロゴは不使用）。
 
@@ -20,6 +20,10 @@ store-site/
     HOLOLIVE_INFO_1.7.1.apk   インストールボタン先（相対パス）
   update.json       アップデート配信マニフェスト（アプリが参照）
   web/171/          v1.7.1 同梱Web資産（index.html/logic.js/roster.js/birthdays.js）
+  lovelive/         ラブライブ！info 配布一式
+    apk/LOVELIVE_INFO_1.0.0.apk
+    update.json     アップデート配信マニフェスト（アプリが参照）
+    web/100/        v1.0.0 同梱Web資産（index.html/logic.js/roster.js/birthdays.js）
 ```
 
 ## 公開方法
@@ -54,6 +58,6 @@ python3 ../tools/make_update_package.py \
 
 - 評価・ダウンロード数は実データが無いため「—（未取得）」表示。ダミー数値は入れない。
 - スクリーンショットは開発プレビュー画像。実機画面が用意できたら差し替える。
-- 公開先: https://youkona3-ux.github.io/hololive-app-store/ （GitHub Pages）。
   この公開用コピーでは画像は index.html に data URI 埋め込み済み。
   APKバイナリは別途 apk/ へアップロードする。
+- 公開先: https://youkona3-ux.github.io/hololive-app-store/ （GitHub Pages）。
