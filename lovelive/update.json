@@ -1,38 +1,38 @@
 {
-  "schemaVersion": 1,
-  "web": {
-    "versionCode": 110,
-    "versionName": "1.1.0",
-    "minAppVersionCode": 110,
-    "releaseNotes": "v1.1.0: 楽曲を95曲に大幅増量（グループ別・ユニット/ソロ別）。検索・お気に入り曲・再生リスト・シャッフル・リピート・次曲表示・再生履歴、進捗バー、MV/ジャケット写真モード、音楽ソース切替（YouTube/Spotify/Apple Music）、端末内ファイル再生＋10バンドEQ等のDSPを追加しました。",
-    "files": [
-      {
-        "path": "index.html",
-        "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/110/index.html",
-        "sha256": "602b6eae62098f4017b83fd8f78c7fac41b3e33ee5b785436f245dfe3f5f9df4"
-      },
-      {
-        "path": "logic.js",
-        "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/110/logic.js",
-        "sha256": "09e23f8872ffda1caa42126df386932415b83c8e371139363a62366d951524ec"
-      },
-      {
-        "path": "roster.js",
-        "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/110/roster.js",
-        "sha256": "a51c37384dd72f7f8f7834c8598a66ffde046ef12bfb91b4174ea4c6bcf0b43a"
-      },
-      {
-        "path": "birthdays.js",
-        "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/110/birthdays.js",
-        "sha256": "c12cf0e235f2ec069465cbc231d2d3342e1fa24b94692dfdef99fe0cc5967b68"
-      }
-    ]
-  },
-  "apk": {
-    "versionCode": 110,
-    "versionName": "1.1.0",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/apk/LOVELIVE_INFO_1.1.0.apk",
-    "sha256": "6a1c5e160785ad9cc8efbef7523789f7e21d35cd2b6db726e2d14b40c5779a08",
-    "releaseNotes": "v1.1.0: 楽曲を95曲に大幅増量（グループ別・ユニット/ソロ別）。検索・お気に入り曲・再生リスト・シャッフル・リピート・次曲表示・再生履歴、進捗バー、MV/ジャケット写真モード、音楽ソース切替（YouTube/Spotify/Apple Music）、端末内ファイル再生＋10バンドEQ等のDSPを追加しました。"
-  }
+ "schemaVersion": 1,
+ "web": {
+  "versionCode": 120,
+  "versionName": "1.2.0",
+  "minAppVersionCode": 120,
+  "releaseNotes": "v1.2.0: 公式・Topicチャンネルの楽曲を全2339曲に拡張（MVあり334曲／MV無し2005曲）、MV有無フィルタとバッジ、UI表示修正、公式画像・イベント情報の取得改善。",
+  "files": [
+   {
+    "path": "index.html",
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/120/index.html",
+    "sha256": "877ceff26423a1d91eb2f5c8d423f2cbe763db0e80a2e711c481080516eea8eb"
+   },
+   {
+    "path": "logic.js",
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/120/logic.js",
+    "sha256": "99504dca27e3df27ce2013c345f644607705e19cb98f4d9ceb8c9601d20cf8f6"
+   },
+   {
+    "path": "roster.js",
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/120/roster.js",
+    "sha256": "0ce315cabe12fbba79cc3565cc348471c88aae0daa8ea7c1b9f618e4b2fd1beb"
+   },
+   {
+    "path": "birthdays.js",
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/120/birthdays.js",
+    "sha256": "c12cf0e235f2ec069465cbc231d2d3342e1fa24b94692dfdef99fe0cc5967b68"
+   }
+  ]
+ },
+ "apk": {
+  "versionCode": 120,
+  "versionName": "1.2.0",
+  "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/apk/LOVELIVE_INFO_1.2.0.apk",
+  "sha256": "c6db54dc5e623fd4824318f8d7e7e250b5a21d4010dcf353782d36ed41ffe20b",
+  "releaseNotes": "v1.2.0: 公式・Topicチャンネルの楽曲を全2339曲に拡張（MVあり334曲／MV無し2005曲）、MV有無フィルタとバッジ、UI表示修正、公式画像・イベント情報の取得改善。"
+ }
 }
