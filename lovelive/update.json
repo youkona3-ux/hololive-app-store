@@ -1,38 +1,38 @@
 {
   "schemaVersion": 1,
   "web": {
-    "versionCode": 100,
-    "versionName": "1.0.0",
-    "minAppVersionCode": 100,
-    "releaseNotes": "v1.0.0: 初版。掲示板・メンバー・予定表・楽曲・お気に入り・設定、ログインスタンプ、設定不要の自動アップデート確認に対応しました。",
+    "versionCode": 110,
+    "versionName": "1.1.0",
+    "minAppVersionCode": 110,
+    "releaseNotes": "v1.1.0: 楽曲を95曲に大幅増量（グループ別・ユニット/ソロ別）。検索・お気に入り曲・再生リスト・シャッフル・リピート・次曲表示・再生履歴、進捗バー、MV/ジャケット写真モード、音楽ソース切替（YouTube/Spotify/Apple Music）、端末内ファイル再生＋10バンドEQ等のDSPを追加しました。",
     "files": [
       {
         "path": "index.html",
-        "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/100/index.html",
-        "sha256": "077ca658583a07760f6de382ea4077530ead289144e633512c8e8aec69deafb6"
+        "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/110/index.html",
+        "sha256": "602b6eae62098f4017b83fd8f78c7fac41b3e33ee5b785436f245dfe3f5f9df4"
       },
       {
         "path": "logic.js",
-        "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/100/logic.js",
-        "sha256": "49a220f273dcf4e4c028384140ac613fc51afa442004ca02282c4316b2510b7e"
+        "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/110/logic.js",
+        "sha256": "09e23f8872ffda1caa42126df386932415b83c8e371139363a62366d951524ec"
       },
       {
         "path": "roster.js",
-        "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/100/roster.js",
-        "sha256": "3e6f89bcf12bfa8f1626143a238b49361b2de70b4d9cf7ee5dd13bc38d1a0bc7"
+        "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/110/roster.js",
+        "sha256": "a51c37384dd72f7f8f7834c8598a66ffde046ef12bfb91b4174ea4c6bcf0b43a"
       },
       {
         "path": "birthdays.js",
-        "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/100/birthdays.js",
+        "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/110/birthdays.js",
         "sha256": "c12cf0e235f2ec069465cbc231d2d3342e1fa24b94692dfdef99fe0cc5967b68"
       }
     ]
   },
   "apk": {
-    "versionCode": 100,
-    "versionName": "1.0.0",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/apk/LOVELIVE_INFO_1.0.0.apk",
-    "sha256": "f938009e05087aba53c4cc1e383210cc6cff34d372d76482ffebe9490e4becd5",
-    "releaseNotes": "v1.0.0: 初版。掲示板・メンバー・予定表・楽曲・お気に入り・設定、ログインスタンプ、設定不要の自動アップデート確認に対応しました。"
+    "versionCode": 110,
+    "versionName": "1.1.0",
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/apk/LOVELIVE_INFO_1.1.0.apk",
+    "sha256": "6a1c5e160785ad9cc8efbef7523789f7e21d35cd2b6db726e2d14b40c5779a08",
+    "releaseNotes": "v1.1.0: 楽曲を95曲に大幅増量（グループ別・ユニット/ソロ別）。検索・お気に入り曲・再生リスト・シャッフル・リピート・次曲表示・再生履歴、進捗バー、MV/ジャケット写真モード、音楽ソース切替（YouTube/Spotify/Apple Music）、端末内ファイル再生＋10バンドEQ等のDSPを追加しました。"
   }
 }
