@@ -1,4 +1,4 @@
-/* ホロちゅーぶ!! ストア - アプリ詳細ページ風レイアウト（独自デザイン） */
+/* EPISODE STORE - アプリ詳細ページ風レイアウト（独自デザイン） */
 :root{
   --cyan:#00c2e8; --blue:#1a56db; --ink:#202124; --sub:#5f6368;
   --line:#e0e3e7; --bg:#fff; --card:#f8fafc;
@@ -23,6 +23,18 @@ code{font-size:.9em;background:var(--card);padding:1px 5px;border-radius:4px}
 
 .page{max-width:1080px;margin:0 auto;padding:20px}
 .unofficial{background:#fff8e1;border:1px solid #f2d38a;border-radius:10px;padding:10px 14px;font-size:13px;margin:0 0 24px}
+
+/* アプリ一覧 */
+.app-list{margin:0 0 36px}
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.app-card{display:flex;gap:16px;align-items:center;border:1px solid var(--line);border-radius:14px;
+  padding:16px;color:var(--ink);background:var(--bg)}
+.app-card:hover{text-decoration:none;border-color:var(--cyan);box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.app-card img{border-radius:22%;box-shadow:0 2px 8px rgba(0,0,0,.12);flex:0 0 auto}
+.app-card-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.app-card-name{font-weight:700;font-size:17px}
+.app-card-desc{color:var(--sub);font-size:13px;line-height:1.5}
+.app-card-meta{color:var(--sub);font-size:12px}
 
 /* アプリヘッダー */
 .app-head{display:flex;gap:24px;align-items:center}

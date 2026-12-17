@@ -1,4 +1,4 @@
-// ホロちゅーぶ!! ストア: update.json を読んで最新版表示を追随させる。
+// EPISODE STORE: update.json を読んで最新版表示を追随させる。
 // 取得に失敗した場合はHTMLに書かれた値をそのまま使う（表示を壊さない）。
 (function () {
   "use strict";
