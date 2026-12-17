@@ -24,6 +24,11 @@ code{font-size:.9em;background:var(--card);padding:1px 5px;border-radius:4px}
 .page{max-width:1080px;margin:0 auto;padding:20px}
 .unofficial{background:#fff8e1;border:1px solid #f2d38a;border-radius:10px;padding:10px 14px;font-size:13px;margin:0 0 24px}
 
+/* 詳細ページからトップへ戻るリンク */
+.back-link{margin:0 0 16px;font-size:14px}
+.back-link a{color:var(--sub)}
+.back-link a:hover{color:var(--blue)}
+
 /* アプリ一覧 */
 .app-list{margin:0 0 20px}
 .app-list h2{font-size:15px;margin:0 0 10px;color:var(--sub);letter-spacing:.04em}

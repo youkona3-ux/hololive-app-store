@@ -9,11 +9,14 @@
 
 ```
 store-site/
-  index.html        詳細ページ本体
+  index.html        トップ（ストア名＋アプリ一覧カード）
+  holochube.html    ホロちゅーぶ!! 詳細ページ
+  lovelive.html     ラブライブ！info 詳細ページ
   style.css
-  app.js            update.json を読んで最新版表示を追随
+  app.js            各詳細ページで update.json を読んで最新版表示を追随
   images/
-    icon.png        アプリアイコン（改変なしコピー）
+    icon.png        ホロちゅーぶ!! アイコン（改変なしコピー）
+    lovelive-icon.png  ラブライブ！info アイコン（改変なしコピー）
     header-logo.png
     screenshots/    プレビュー画像（開発中画面）
   apk/
@@ -21,9 +24,9 @@ store-site/
   update.json       アップデート配信マニフェスト（アプリが参照）
   web/171/          v1.7.1 同梱Web資産（index.html/logic.js/roster.js/birthdays.js）
   lovelive/         ラブライブ！info 配布一式
-    apk/LOVELIVE_INFO_1.0.0.apk
+    apk/LOVELIVE_INFO_1.1.0.apk
     update.json     アップデート配信マニフェスト（アプリが参照）
-    web/100/        v1.0.0 同梱Web資産（index.html/logic.js/roster.js/birthdays.js）
+    web/110/        v1.1.0 同梱Web資産（index.html/logic.js/roster.js/birthdays.js）
 ```
 
 ## 公開方法
@@ -51,13 +54,13 @@ python3 ../tools/make_update_package.py \
 ```
 
 生成された `update.json` / `web/<版>/` / `apk/` をこのフォルダへ反映し、
-`index.html` の新機能・バージョン表示も合わせて更新する
+詳細ページ（`holochube.html` / `lovelive.html`）の新機能・バージョン表示も合わせて更新する
 （最新版表示は app.js が update.json から追随する）。
 
 ## 注意
 
 - 評価・ダウンロード数は実データが無いため「—（未取得）」表示。ダミー数値は入れない。
 - スクリーンショットは開発プレビュー画像。実機画面が用意できたら差し替える。
-  この公開用コピーでは画像は index.html に data URI 埋め込み済み。
-  APKバイナリは別途 apk/ へアップロードする。
+  この公開用コピーでは画像は各HTML（index.html / holochube.html / lovelive.html）に
+  data URI 埋め込み済み。APKバイナリは別途 apk/ へアップロードする。
 - 公開先: https://youkona3-ux.github.io/hololive-app-store/ （GitHub Pages）。
