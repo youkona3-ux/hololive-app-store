@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "web": {
+    "versionCode": 100,
+    "versionName": "1.0.0",
+    "minAppVersionCode": 100,
+    "releaseNotes": "v1.0.0: 初版。掲示板・メンバー・予定表・楽曲・お気に入り・設定、ログインスタンプ、設定不要の自動アップデート確認に対応しました。",
+    "files": [
+      {
+        "path": "index.html",
+        "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/100/index.html",
+        "sha256": "077ca658583a07760f6de382ea4077530ead289144e633512c8e8aec69deafb6"
+      },
+      {
+        "path": "logic.js",
+        "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/100/logic.js",
+        "sha256": "49a220f273dcf4e4c028384140ac613fc51afa442004ca02282c4316b2510b7e"
+      },
+      {
+        "path": "roster.js",
+        "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/100/roster.js",
+        "sha256": "3e6f89bcf12bfa8f1626143a238b49361b2de70b4d9cf7ee5dd13bc38d1a0bc7"
+      },
+      {
+        "path": "birthdays.js",
+        "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/100/birthdays.js",
+        "sha256": "c12cf0e235f2ec069465cbc231d2d3342e1fa24b94692dfdef99fe0cc5967b68"
+      }
+    ]
+  },
+  "apk": {
+    "versionCode": 100,
+    "versionName": "1.0.0",
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/apk/LOVELIVE_INFO_1.0.0.apk",
+    "sha256": "f938009e05087aba53c4cc1e383210cc6cff34d372d76482ffebe9490e4becd5",
+    "releaseNotes": "v1.0.0: 初版。掲示板・メンバー・予定表・楽曲・お気に入り・設定、ログインスタンプ、設定不要の自動アップデート確認に対応しました。"
+  }
+}
