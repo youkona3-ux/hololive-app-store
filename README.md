@@ -16,22 +16,19 @@ store-site/
     header-logo.png
     screenshots/    プレビュー画像（開発中画面）
   apk/
-    HOLOLIVE_INFO_1.7.0.apk   インストールボタン先（相対パス）
+    HOLOLIVE_INFO_1.7.1.apk   インストールボタン先（相対パス）
   update.json       アップデート配信マニフェスト（アプリが参照）
-  web/170/          v1.7.0 同梱Web資産（index.html/logic.js/roster.js/birthdays.js）
+  web/171/          v1.7.1 同梱Web資産（index.html/logic.js/roster.js/birthdays.js）
 ```
 
 ## 公開方法
 
 1. このフォルダ全体を https で公開できる場所にそのまま置く
    （GitHub Pages / Cloudflare Pages / 自分のWebサーバー等）。相対パスは変えない。
-2. `update.json` 内の `https://example.com/hololive-app-store` を、
-   公開先の実際のURL（このフォルダの公開URL）に置き換える。
-   アプリは https の絶対URLしか受け付けないため、ここだけは必須。
-3. アプリ側は設定ページ「アップデート」に
-   `https://<公開先>/update.json` を設定する（OTA対応版以降）。
-   配信先が確定したら、アプリの `DEFAULT_UPDATE_MANIFEST_URL` に
-   焼き込むと設定入力なしで自動確認するようになる。
+2. `update.json` 内のURLは公開先
+   （https://youkona3-ux.github.io/hololive-app-store/）に設定済み。
+3. アプリ側は v1.7.1 から確認先URLを内蔵済みのため設定不要
+   （設定ページ「アップデート」で別のURLを入力した場合はそちらが優先）。
 
 ## アップデート配信の更新手順
 
@@ -41,7 +38,7 @@ store-site/
 ```sh
 python3 ../tools/make_update_package.py \
   --base-url https://<公開先> \
-  --web-version-code <170より大きい整数> --web-version-name <x.y.z> \
+  --web-version-code <171より大きい整数> --web-version-name <x.y.z> \
   --min-app-version-code <最低APK版> \
   --release-notes "更新内容" \
   --apk <新APK> --apk-version-code <整数> --apk-version-name <x.y.z> \
