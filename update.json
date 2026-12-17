@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "web": {
+    "versionCode": 170,
+    "versionName": "1.7.0",
+    "minAppVersionCode": 170,
+    "releaseNotes": "v1.5.2以降の更新: 掲示板・配信予定表・通知・音楽バー等の改善11項目、HOLOSTARS表示切替とデフォルト非表示、当日イベント表示修正、ログインスタンプ、Web経由アップデート（OTA＋APK通知）、アップデート内容お知らせ。詳細は配信サイトの新機能欄と、アップデート後最初の起動のお知らせをご覧ください。",
+    "files": [
+      {
+        "path": "index.html",
+        "url": "https://youkona3-ux.github.io/hololive-app-store/web/170/index.html",
+        "sha256": "a0ac024d97b0f463e4f0f17d041e17991a23c8860482e3e03ec2e938cd95a7fc"
+      },
+      {
+        "path": "logic.js",
+        "url": "https://youkona3-ux.github.io/hololive-app-store/web/170/logic.js",
+        "sha256": "e73f5149afd4fe5c9c06b638321e2f7ba879075a0c6266bb93bf6bcc7aa798b8"
+      },
+      {
+        "path": "roster.js",
+        "url": "https://youkona3-ux.github.io/hololive-app-store/web/170/roster.js",
+        "sha256": "d41cce8ca94dfb18e48cb934ee24db3386deee15d06687d54de3ed935a4a3a6d"
+      },
+      {
+        "path": "birthdays.js",
+        "url": "https://youkona3-ux.github.io/hololive-app-store/web/170/birthdays.js",
+        "sha256": "568a8f62a7e8288d87e66d39b0569473bad5a173597deb313e9cdad2cf88e90b"
+      }
+    ]
+  },
+  "apk": {
+    "versionCode": 170,
+    "versionName": "1.7.0",
+    "url": "https://youkona3-ux.github.io/hololive-app-store/apk/HOLOLIVE_INFO_1.7.0.apk",
+    "sha256": "cceac6e25d5a430706ba3623c9cab0cbf16221d8dc8b4fec5e006db143699f8b",
+    "releaseNotes": "v1.5.2以降の更新: 掲示板・配信予定表・通知・音楽バー等の改善11項目、HOLOSTARS表示切替とデフォルト非表示、当日イベント表示修正、ログインスタンプ、Web経由アップデート（OTA＋APK通知）、アップデート内容お知らせ。詳細は配信サイトの新機能欄と、アップデート後最初の起動のお知らせをご覧ください。"
+  }
+}
