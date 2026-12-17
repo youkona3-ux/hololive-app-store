@@ -1,38 +1,38 @@
 {
  "schemaVersion": 1,
  "web": {
-  "versionCode": 120,
-  "versionName": "1.2.0",
-  "minAppVersionCode": 120,
-  "releaseNotes": "v1.2.0: 公式・Topicチャンネルの楽曲を全2339曲に拡張（MVあり334曲／MV無し2005曲）、MV有無フィルタとバッジ、UI表示修正、公式画像・イベント情報の取得改善。",
+  "versionCode": 130,
+  "versionName": "1.3.0",
+  "minAppVersionCode": 130,
+  "releaseNotes": "v1.3.0: ローカル再生にARMv8+NEON64ネイティブDSP、最高精度モード（64bit処理デフォルトON・オーバーサンプリング2x/4x・倍精度biquad／線形位相FIR・ディザ）、USBダイレクトオーディオ設定（USB DAC検出・ルーティング）、リプレイゲイン風正規化を追加。音質・実機動作は未検証。",
   "files": [
    {
     "path": "index.html",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/120/index.html",
-    "sha256": "877ceff26423a1d91eb2f5c8d423f2cbe763db0e80a2e711c481080516eea8eb"
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/130/index.html",
+    "sha256": "57b8b2a406bdee2509e2cfe625c8af7cc3f33252baff5f4794c9099eab57a4fa"
    },
    {
     "path": "logic.js",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/120/logic.js",
-    "sha256": "99504dca27e3df27ce2013c345f644607705e19cb98f4d9ceb8c9601d20cf8f6"
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/130/logic.js",
+    "sha256": "5358a5c22132a6a5eddc55bf1ec9b9bb9a0054d6d51802b56955c7c244b1595b"
    },
    {
     "path": "roster.js",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/120/roster.js",
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/130/roster.js",
     "sha256": "0ce315cabe12fbba79cc3565cc348471c88aae0daa8ea7c1b9f618e4b2fd1beb"
    },
    {
     "path": "birthdays.js",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/120/birthdays.js",
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/130/birthdays.js",
     "sha256": "c12cf0e235f2ec069465cbc231d2d3342e1fa24b94692dfdef99fe0cc5967b68"
    }
   ]
  },
  "apk": {
-  "versionCode": 120,
-  "versionName": "1.2.0",
-  "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/apk/LOVELIVE_INFO_1.2.0.apk",
-  "sha256": "c6db54dc5e623fd4824318f8d7e7e250b5a21d4010dcf353782d36ed41ffe20b",
-  "releaseNotes": "v1.2.0: 公式・Topicチャンネルの楽曲を全2339曲に拡張（MVあり334曲／MV無し2005曲）、MV有無フィルタとバッジ、UI表示修正、公式画像・イベント情報の取得改善。"
+  "versionCode": 130,
+  "versionName": "1.3.0",
+  "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/apk/LOVELIVE_INFO_1.3.0.apk",
+  "sha256": "3e2291b86c705c301c5dc53c777178cc3c2253dd2d7cefde58671284dd59259a",
+  "releaseNotes": "v1.3.0: ローカル再生にARMv8+NEON64ネイティブDSP、最高精度モード（64bit処理デフォルトON・オーバーサンプリング2x/4x・倍精度biquad／線形位相FIR・ディザ）、USBダイレクトオーディオ設定（USB DAC検出・ルーティング）、リプレイゲイン風正規化を追加。音質・実機動作は未検証。"
  }
 }
