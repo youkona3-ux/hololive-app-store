@@ -1,38 +1,38 @@
 {
  "schemaVersion": 1,
  "web": {
-  "versionCode": 135,
-  "versionName": "1.3.5",
+  "versionCode": 136,
+  "versionName": "1.3.6",
   "minAppVersionCode": 135,
-  "releaseNotes": "v1.3.5: APKを更新しても古いWeb更新が残って表示・機能が旧版のままになる問題を修正（APKの版以上の古いWeb更新は起動時に自動破棄し同梱版を使用）。バージョン表示を実際に適用されている版に合わせて正確に表示します。",
+  "releaseNotes": "v1.3.6: 画面レイアウトが崩れてヘッダーロゴや音楽バー、ボタンのデザインが表示されなくなっていた問題を修正しました。",
   "files": [
    {
     "path": "index.html",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/135/index.html",
-    "sha256": "30efe3e202b882ca63154859b0addf3bd83a5120f21cb77d1e3b321ac1b107b5"
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/136/index.html",
+    "sha256": "fbe906621f05bd0b1c706319e3acbaaf1835b4dd983bb33db4ce5f175f0587bd"
    },
    {
     "path": "logic.js",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/135/logic.js",
-    "sha256": "4bf3c0041f20a60687f43dcb65ba224488024990a3202687af0b685fc4cde6a1"
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/136/logic.js",
+    "sha256": "4f5abb0cb4678c8e24f1600393d4f2a39042210efd3e45d52837d5bf099ad1ec"
    },
    {
     "path": "roster.js",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/135/roster.js",
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/136/roster.js",
     "sha256": "0ce315cabe12fbba79cc3565cc348471c88aae0daa8ea7c1b9f618e4b2fd1beb"
    },
    {
     "path": "birthdays.js",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/135/birthdays.js",
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/136/birthdays.js",
     "sha256": "9b4cd2e165434e383537131eeadba31808a3fae81965409c0c04b683706d0159"
    }
   ]
  },
  "apk": {
-  "versionCode": 135,
-  "versionName": "1.3.5",
-  "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/apk/LOVELIVE_INFO_1.3.5.apk",
-  "sha256": "dd7315a20bb71b581800516c75d0eb064958be42708d5b038863ab6856606791",
-  "releaseNotes": "v1.3.5: APKを更新しても古いWeb更新が残って表示・機能が旧版のままになる問題を修正（APKの版以上の古いWeb更新は起動時に自動破棄し同梱版を使用）。バージョン表示を実際に適用されている版に合わせて正確に表示します。"
+  "versionCode": 136,
+  "versionName": "1.3.6",
+  "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/apk/LOVELIVE_INFO_1.3.6.apk",
+  "sha256": "6e51fb7c45e0ff13e67ebfa2c6f12d68906249c3e9f25951a033fbf315c93065",
+  "releaseNotes": "v1.3.6: 画面レイアウトが崩れてヘッダーロゴや音楽バー、ボタンのデザインが表示されなくなっていた問題を修正しました。"
  }
 }
