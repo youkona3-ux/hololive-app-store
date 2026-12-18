@@ -1,38 +1,38 @@
 {
  "schemaVersion": 1,
  "web": {
-  "versionCode": 133,
-  "versionName": "1.3.3",
-  "minAppVersionCode": 133,
-  "releaseNotes": "v1.3.3: ヘッダーと起動画面のロゴを提出ロゴ画像に修正し、起動アニメーション（ラブライブinfoの順に2秒で1文字ずつ表示）を追加。アプリアイコンをロゴの「ラ」だけの表示に変更。メンバー画像と公式情報が取得できない問題を修正しました。",
+  "versionCode": 134,
+  "versionName": "1.3.4",
+  "minAppVersionCode": 134,
+  "releaseNotes": "v1.3.4: ジャケット写真モードで画像が2つ表示される問題を修正。停止・MV・ジャケット写真など音楽バーのボタンを公式風ピンク基調デザインに統一。公式情報とメンバー画像は公式ポータル（lovelive-anime.jp）と各シリーズ公式ページから取得した同梱データで初回起動直後から表示（取得日時表示、再取得成功で更新、失敗しても同梱データ維持）。虹ヶ咲9th Live等のライブ公演日もイベント・予定表に表示します。",
   "files": [
    {
     "path": "index.html",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/133/index.html",
-    "sha256": "de03c5988c758d6b0810c6ba81093adbf31ba3e52632f793e797b7ef317d02ca"
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/134/index.html",
+    "sha256": "f0559e2ad39ad3af6e0e5c678f3dc9df97f40a0f08ecb209efb2a7631f227e3e"
    },
    {
     "path": "logic.js",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/133/logic.js",
-    "sha256": "258412995fbbf70a538b8be693a3fe9adbb8894f16cf78b1d617cf82fb020ef1"
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/134/logic.js",
+    "sha256": "c741e55ebdcb4d504345cf6e94123b0b8383ad7338e63694b3b0f90c1e8677b2"
    },
    {
     "path": "roster.js",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/133/roster.js",
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/134/roster.js",
     "sha256": "0ce315cabe12fbba79cc3565cc348471c88aae0daa8ea7c1b9f618e4b2fd1beb"
    },
    {
     "path": "birthdays.js",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/133/birthdays.js",
-    "sha256": "c12cf0e235f2ec069465cbc231d2d3342e1fa24b94692dfdef99fe0cc5967b68"
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/134/birthdays.js",
+    "sha256": "9b4cd2e165434e383537131eeadba31808a3fae81965409c0c04b683706d0159"
    }
   ]
  },
  "apk": {
-  "versionCode": 133,
-  "versionName": "1.3.3",
-  "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/apk/LOVELIVE_INFO_1.3.3.apk",
-  "sha256": "2d48918e8e3e0c0c76c2d9fe183bced706f716df870210615d54dd7a26900bcc",
-  "releaseNotes": "v1.3.3: ヘッダーと起動画面のロゴを提出ロゴ画像に修正し、起動アニメーション（ラブライブinfoの順に2秒で1文字ずつ表示）を追加。アプリアイコンをロゴの「ラ」だけの表示に変更。メンバー画像と公式情報が取得できない問題を修正しました。"
+  "versionCode": 134,
+  "versionName": "1.3.4",
+  "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/apk/LOVELIVE_INFO_1.3.4.apk",
+  "sha256": "b287883621bd447cc324f46506f7eb8f2cfdc08598bb957f23263e72f912240c",
+  "releaseNotes": "v1.3.4: ジャケット写真モードで画像が2つ表示される問題を修正。停止・MV・ジャケット写真など音楽バーのボタンを公式風ピンク基調デザインに統一。公式情報とメンバー画像は公式ポータル（lovelive-anime.jp）と各シリーズ公式ページから取得した同梱データで初回起動直後から表示（取得日時表示、再取得成功で更新、失敗しても同梱データ維持）。虹ヶ咲9th Live等のライブ公演日もイベント・予定表に表示します。"
  }
 }
