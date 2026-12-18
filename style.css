@@ -115,3 +115,31 @@ summary{cursor:pointer;color:var(--blue);font-size:14px}
   .shots img{height:340px}
   .info-table dt{flex-basis:130px}
 }
+
+/* レビュー */
+.review-summary{font-size:15px;margin:0 0 12px}
+.review-summary .stars{color:#f9ab00;letter-spacing:2px}
+.review-list{display:grid;gap:10px;margin:0 0 20px}
+.review-item{border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:var(--card)}
+.review-item-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.review-item .stars{color:#f9ab00;letter-spacing:2px}
+.review-author{font-weight:700;font-size:14px}
+.review-date{color:var(--sub);font-size:12px}
+.review-body{margin:6px 0 0;white-space:pre-wrap;word-break:break-word;font-size:14px}
+.review-empty{color:var(--sub);font-size:14px;margin:0}
+.review-form{border:1px solid var(--line);border-radius:14px;padding:16px 18px;max-width:560px}
+.review-form h3{margin:0 0 10px;font-size:16px}
+.review-stars{display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:2px;margin:0 0 12px}
+.review-stars input{position:absolute;opacity:0;width:1px;height:1px}
+.review-stars label{font-size:32px;line-height:1;color:#dadce0;cursor:pointer}
+.review-stars label:hover,.review-stars label:hover~label,
+.review-stars input:checked~label{color:#f9ab00}
+.review-stars input:focus-visible+label{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
+.review-field{display:block;font-size:13px;color:var(--sub);margin:0 0 12px}
+.review-field input,.review-field textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;
+  border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px;color:var(--ink);background:#fff}
+.review-honeypot{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.review-submit{display:block;width:100%;border:0;cursor:pointer;color:#fff;font-weight:700;font-size:15px;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));border-radius:999px;padding:12px 24px}
+.review-submit:hover{filter:brightness(1.06)}
+.app-card-meta{flex-wrap:wrap}
