@@ -1,38 +1,38 @@
 {
  "schemaVersion": 1,
  "web": {
-  "versionCode": 130,
-  "versionName": "1.3.0",
-  "minAppVersionCode": 130,
-  "releaseNotes": "v1.3.0: ローカル再生にARMv8+NEON64ネイティブDSP、最高精度モード（64bit処理デフォルトON・オーバーサンプリング2x/4x・倍精度biquad／線形位相FIR・ディザ）、USBダイレクトオーディオ設定（USB DAC検出・ルーティング）、リプレイゲイン風正規化を追加。音質・実機動作は未検証。",
+  "versionCode": 132,
+  "versionName": "1.3.2",
+  "minAppVersionCode": 132,
+  "releaseNotes": "v1.3.2: 画面全体が横方向に動いてしまう問題を修正しました（横スクロール防止、絞込み行だけ横スライド可能）。",
   "files": [
    {
     "path": "index.html",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/130/index.html",
-    "sha256": "57b8b2a406bdee2509e2cfe625c8af7cc3f33252baff5f4794c9099eab57a4fa"
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/132/index.html",
+    "sha256": "d3998e0819c049fb1f6636ae3f9658d7810913bca5ef9afd080fd5e210bc454c"
    },
    {
     "path": "logic.js",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/130/logic.js",
-    "sha256": "5358a5c22132a6a5eddc55bf1ec9b9bb9a0054d6d51802b56955c7c244b1595b"
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/132/logic.js",
+    "sha256": "a2bfce59ab6fc0527c08becc7773ff7b8fa38f429f27d2c4d5a0ad32db92bc24"
    },
    {
     "path": "roster.js",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/130/roster.js",
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/132/roster.js",
     "sha256": "0ce315cabe12fbba79cc3565cc348471c88aae0daa8ea7c1b9f618e4b2fd1beb"
    },
    {
     "path": "birthdays.js",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/130/birthdays.js",
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/132/birthdays.js",
     "sha256": "c12cf0e235f2ec069465cbc231d2d3342e1fa24b94692dfdef99fe0cc5967b68"
    }
   ]
  },
  "apk": {
-  "versionCode": 130,
-  "versionName": "1.3.0",
-  "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/apk/LOVELIVE_INFO_1.3.0.apk",
-  "sha256": "3e2291b86c705c301c5dc53c777178cc3c2253dd2d7cefde58671284dd59259a",
-  "releaseNotes": "v1.3.0: ローカル再生にARMv8+NEON64ネイティブDSP、最高精度モード（64bit処理デフォルトON・オーバーサンプリング2x/4x・倍精度biquad／線形位相FIR・ディザ）、USBダイレクトオーディオ設定（USB DAC検出・ルーティング）、リプレイゲイン風正規化を追加。音質・実機動作は未検証。"
+  "versionCode": 132,
+  "versionName": "1.3.2",
+  "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/apk/LOVELIVE_INFO_1.3.2.apk",
+  "sha256": "153dba82446ff396b75a4c346e8d544f176eeb618c7d4449fc22ca228020f734",
+  "releaseNotes": "v1.3.2: 画面全体が横方向に動いてしまう問題を修正しました（横スクロール防止、絞込み行だけ横スライド可能）。"
  }
 }
