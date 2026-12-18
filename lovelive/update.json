@@ -1,38 +1,38 @@
 {
  "schemaVersion": 1,
  "web": {
-  "versionCode": 145,
-  "versionName": "1.3.15",
-  "minAppVersionCode": 145,
-  "releaseNotes": "v1.3.15: MV全画面表示中に、画面右上に半透明の「全画面終了」ボタンを常時表示するようになりました（タップで縦画面に戻ります。戻るボタンでも戻れます）。",
+  "versionCode": 146,
+  "versionName": "1.3.16",
+  "minAppVersionCode": 135,
+  "releaseNotes": "v1.3.16: 曲検索・メンバー検索で、入力のたびに1文字ごとに確定されて漢字変換できなかった不具合を修正しました（検索欄を作り直さず結果だけを更新するようになりました）。",
   "files": [
    {
     "path": "index.html",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/145/index.html",
-    "sha256": "1de6844c6e53cb2fdf89b6ce74fbed0ad5fc24dc23bba4f9d89dec4ad12d3f69"
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/146/index.html",
+    "sha256": "f14bdde469484eca927dd18e10f6380946adac91db667875b9818c1382502eff"
    },
    {
     "path": "logic.js",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/145/logic.js",
-    "sha256": "9228aefcf5676fcde8250cc542e6089800d90a56d900583ddd04f7f3ae1a9efd"
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/146/logic.js",
+    "sha256": "755505230b01c9b03028125165be5cea835c5879f2b14e893cfef1e3a6f59f2b"
    },
    {
     "path": "roster.js",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/145/roster.js",
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/146/roster.js",
     "sha256": "87ba88b84b6c0f67e1b776fc9a59139efdcd5d97b4495328cbc4b711aa6222f8"
    },
    {
     "path": "birthdays.js",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/145/birthdays.js",
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/146/birthdays.js",
     "sha256": "e89a6814f5a1407801a226e81160f54c46fa5b702fa9585710801883eb2a379d"
    }
   ]
  },
  "apk": {
-  "versionCode": 145,
-  "versionName": "1.3.15",
-  "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/apk/LOVELIVE_INFO_1.3.15.apk",
-  "sha256": "6a14e91529abef060d5aa415f23bf615ddd430e70f6a4916b429beff279fda32",
-  "releaseNotes": "v1.3.15: MV全画面表示中に、画面右上に半透明の「全画面終了」ボタンを常時表示するようになりました（タップで縦画面に戻ります。戻るボタンでも戻れます）。"
+  "versionCode": 146,
+  "versionName": "1.3.16",
+  "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/apk/LOVELIVE_INFO_1.3.16.apk",
+  "sha256": "8811e33f75ab7e16ae8ea5205530b9970f9ed9a8e0c5d7516eaae649a82e1824",
+  "releaseNotes": "v1.3.16: 曲検索・メンバー検索で、入力のたびに1文字ごとに確定されて漢字変換できなかった不具合を修正しました（検索欄を作り直さず結果だけを更新するようになりました）。"
  }
 }
