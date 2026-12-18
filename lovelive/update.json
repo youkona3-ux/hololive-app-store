@@ -1,38 +1,38 @@
 {
  "schemaVersion": 1,
  "web": {
-  "versionCode": 132,
-  "versionName": "1.3.2",
-  "minAppVersionCode": 132,
-  "releaseNotes": "v1.3.2: 画面全体が横方向に動いてしまう問題を修正しました（横スクロール防止、絞込み行だけ横スライド可能）。",
+  "versionCode": 133,
+  "versionName": "1.3.3",
+  "minAppVersionCode": 133,
+  "releaseNotes": "v1.3.3: ヘッダーと起動画面のロゴを提出ロゴ画像に修正し、起動アニメーション（ラブライブinfoの順に2秒で1文字ずつ表示）を追加。アプリアイコンをロゴの「ラ」だけの表示に変更。メンバー画像と公式情報が取得できない問題を修正しました。",
   "files": [
    {
     "path": "index.html",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/132/index.html",
-    "sha256": "d3998e0819c049fb1f6636ae3f9658d7810913bca5ef9afd080fd5e210bc454c"
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/133/index.html",
+    "sha256": "de03c5988c758d6b0810c6ba81093adbf31ba3e52632f793e797b7ef317d02ca"
    },
    {
     "path": "logic.js",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/132/logic.js",
-    "sha256": "a2bfce59ab6fc0527c08becc7773ff7b8fa38f429f27d2c4d5a0ad32db92bc24"
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/133/logic.js",
+    "sha256": "258412995fbbf70a538b8be693a3fe9adbb8894f16cf78b1d617cf82fb020ef1"
    },
    {
     "path": "roster.js",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/132/roster.js",
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/133/roster.js",
     "sha256": "0ce315cabe12fbba79cc3565cc348471c88aae0daa8ea7c1b9f618e4b2fd1beb"
    },
    {
     "path": "birthdays.js",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/132/birthdays.js",
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/133/birthdays.js",
     "sha256": "c12cf0e235f2ec069465cbc231d2d3342e1fa24b94692dfdef99fe0cc5967b68"
    }
   ]
  },
  "apk": {
-  "versionCode": 132,
-  "versionName": "1.3.2",
-  "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/apk/LOVELIVE_INFO_1.3.2.apk",
-  "sha256": "153dba82446ff396b75a4c346e8d544f176eeb618c7d4449fc22ca228020f734",
-  "releaseNotes": "v1.3.2: 画面全体が横方向に動いてしまう問題を修正しました（横スクロール防止、絞込み行だけ横スライド可能）。"
+  "versionCode": 133,
+  "versionName": "1.3.3",
+  "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/apk/LOVELIVE_INFO_1.3.3.apk",
+  "sha256": "2d48918e8e3e0c0c76c2d9fe183bced706f716df870210615d54dd7a26900bcc",
+  "releaseNotes": "v1.3.3: ヘッダーと起動画面のロゴを提出ロゴ画像に修正し、起動アニメーション（ラブライブinfoの順に2秒で1文字ずつ表示）を追加。アプリアイコンをロゴの「ラ」だけの表示に変更。メンバー画像と公式情報が取得できない問題を修正しました。"
  }
 }
