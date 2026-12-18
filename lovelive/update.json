@@ -1,38 +1,38 @@
 {
  "schemaVersion": 1,
  "web": {
-  "versionCode": 144,
-  "versionName": "1.3.14",
-  "minAppVersionCode": 144,
-  "releaseNotes": "v1.3.14: MVバリエーションを全数再確認して追加しました（公式YouTubeチャンネル全動画を再走査し、Angelic Angelのアニメーション版など未収録だった215件を追加。合計371曲・824件）。MVを全画面表示できるようになりました（全画面ボタン、横画面対応）。画面上部の音楽バーを縮小表示できるようになり、縮小がデフォルトになりました（展開／縮小切替、状態保持）。",
+  "versionCode": 145,
+  "versionName": "1.3.15",
+  "minAppVersionCode": 145,
+  "releaseNotes": "v1.3.15: MV全画面表示中に、画面右上に半透明の「全画面終了」ボタンを常時表示するようになりました（タップで縦画面に戻ります。戻るボタンでも戻れます）。",
   "files": [
    {
     "path": "index.html",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/144/index.html",
-    "sha256": "d113f88959e8e5a45e02817beb4f59ccbc1d92a52dbb259846af96d6e374eb5e"
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/145/index.html",
+    "sha256": "1de6844c6e53cb2fdf89b6ce74fbed0ad5fc24dc23bba4f9d89dec4ad12d3f69"
    },
    {
     "path": "logic.js",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/144/logic.js",
-    "sha256": "c7309145df3ed3940857972766d5aa657d05af7a6af57cb7dd415c23a7229b88"
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/145/logic.js",
+    "sha256": "9228aefcf5676fcde8250cc542e6089800d90a56d900583ddd04f7f3ae1a9efd"
    },
    {
     "path": "roster.js",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/144/roster.js",
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/145/roster.js",
     "sha256": "87ba88b84b6c0f67e1b776fc9a59139efdcd5d97b4495328cbc4b711aa6222f8"
    },
    {
     "path": "birthdays.js",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/144/birthdays.js",
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/145/birthdays.js",
     "sha256": "e89a6814f5a1407801a226e81160f54c46fa5b702fa9585710801883eb2a379d"
    }
   ]
  },
  "apk": {
-  "versionCode": 144,
-  "versionName": "1.3.14",
-  "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/apk/LOVELIVE_INFO_1.3.14.apk",
-  "sha256": "fdad6dc71fdb71b93eae81824679da8c600f9a5dbfdc085fba9e8bdc5fcd3bde",
-  "releaseNotes": "v1.3.14: MVバリエーションを全数再確認して追加しました（公式YouTubeチャンネル全動画を再走査し、Angelic Angelのアニメーション版など未収録だった215件を追加。合計371曲・824件）。MVを全画面表示できるようになりました（全画面ボタン、横画面対応）。画面上部の音楽バーを縮小表示できるようになり、縮小がデフォルトになりました（展開／縮小切替、状態保持）。"
+  "versionCode": 145,
+  "versionName": "1.3.15",
+  "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/apk/LOVELIVE_INFO_1.3.15.apk",
+  "sha256": "6a14e91529abef060d5aa415f23bf615ddd430e70f6a4916b429beff279fda32",
+  "releaseNotes": "v1.3.15: MV全画面表示中に、画面右上に半透明の「全画面終了」ボタンを常時表示するようになりました（タップで縦画面に戻ります。戻るボタンでも戻れます）。"
  }
 }
