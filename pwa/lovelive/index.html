@@ -237,7 +237,7 @@ input[type=text],input[type=url]{width:100%;max-width:100%;padding:9px;border:1p
 <body>
 <div id="splash"><div class="logo" id="splashLogo" role="img" aria-label="ラブライブ！info"><div class="logoImg logoMain"></div><div class="logoImg logoInfo"></div></div>
 <div class="sub">非公式ファンアプリ</div></div>
-<header><div class="logo" id="headerLogo"><div class="logoImg" role="img" aria-label="ラブライブ！info"></div></div><div class="ver" id="verLabel">v1.3.17</div></header>
+<header><div class="logo" id="headerLogo"><div class="logoImg" role="img" aria-label="ラブライブ！info"></div></div><div class="ver" id="verLabel">v1.3.18</div></header>
 <div id="statusLine">読み込み中…</div>
 <div id="musicBar">
   <div id="visualWrap">
@@ -279,7 +279,7 @@ input[type=text],input[type=url]{width:100%;max-width:100%;padding:9px;border:1p
 <script>
 "use strict";
 var L=window.LoveLogic;
-var APP_VERSION_CODE=147, APP_VERSION_NAME="1.3.17";
+var APP_VERSION_CODE=148, APP_VERSION_NAME="1.3.18";
 // App name (confirmed 2026-12-18). APP_NAME, android:label in
 // AndroidManifest.xml, and the <title> above must match.
 var APP_NAME="ラブライブ！info";
@@ -1980,10 +1980,46 @@ function setUpdateStatus(msg){
   +new Date().toTimeString().slice(0,5)+"）");}catch(e){}
  var el=document.getElementById("updateStatus");
  if(el)el.textContent=localStorage.getItem("updateStatusV1")||msg;}
+
+// --- EPISODE STORE download counting (in-app updates) ---
+// Same Abacus key as the store install button. Native app
+// only: the PWA build shares this file but must not count
+// (no AndroidUpdate bridge there). Dedup/retry record is in
+// localStorage "downloadCountV1" (see logic.js helpers).
+var downloadCountSending=false;
+function loadDownloadCountRecord(){
+ try{return L.normalizeDownloadCountRecord(JSON.parse(
+  localStorage.getItem("downloadCountV1")||"null"));}
+ catch(e){return L.normalizeDownloadCountRecord(null);}}
+function saveDownloadCountRecord(rec){
+ try{localStorage.setItem("downloadCountV1",
+  JSON.stringify(rec));}catch(e){}}
+function flushDownloadCounts(){
+ if(downloadCountSending)return Promise.resolve(false);
+ var rec=loadDownloadCountRecord();
+ if(!rec.pending.length)return Promise.resolve(true);
+ downloadCountSending=true;
+ var code=rec.pending[0];
+ return httpGet(L.downloadCounterUrl()).then(function(r){
+  downloadCountSending=false;
+  if(r.status===200){
+   saveDownloadCountRecord(L.completeDownloadCount(
+    loadDownloadCountRecord(),code));
+   return flushDownloadCounts();}
+  return false; // 未確認: pendingのまま次回起動/確認時に再送
+ }).catch(function(){downloadCountSending=false;return false;});}
+function queueDownloadCount(versionCode){
+ if(!(window.AndroidUpdate&&window.AndroidUpdate.applyWebUpdate))
+  return Promise.resolve(false);
+ var q=L.enqueueDownloadCount(
+  loadDownloadCountRecord(),versionCode);
+ saveDownloadCountRecord(q.record);
+ return flushDownloadCounts();}
 var updateChecking=false,lastUpdateCheckAt=0;
 function bust(url){return url+(url.indexOf("?")>=0?"&":"?")
  +"t="+Date.now();}
 window.checkUpdate=function(manual){
+ flushDownloadCounts(); // 前回未送信分の再送
  if(updateChecking)return;
  var url=manifestUrl();
  if(!url){setUpdateStatus("更新マニフェストURLが未設定です。");return;}
@@ -2036,7 +2072,15 @@ function applyWebUpdate(web,manual){
     var done=false;
     try{done=sessionStorage.getItem(guard)==="1";
      sessionStorage.setItem(guard,"1");}catch(e){}
-    if(!done)setTimeout(function(){location.reload();},400);
+    // ダウンロード回数の加算（同一版1回）。送信確認を待って
+    // から再読み込みする（最大3秒。失敗分はpendingで次回再送）。
+    var counted=queueDownloadCount(web.versionCode);
+    if(!done){
+     var reloaded=false;
+     var doReload=function(){if(!reloaded){reloaded=true;
+      location.reload();}};
+     setTimeout(doReload,3000);
+     counted.then(function(){setTimeout(doReload,400);});}
    }else setUpdateStatus("Web更新の適用に失敗: "+res);
   }else setUpdateStatus("この環境ではWeb更新を適用できません。");})
  .catch(function(e){updateChecking=false;
@@ -2056,10 +2100,13 @@ function queueApkNotice(apk){
    +'<div class="note">新しいバージョン v'+esc(apk.versionName)
    +" があります（APKの更新が必要です）。<br>"
    +esc(apk.releaseNotes||"")+"</div>"
-   +(apk.url?'<button class="btn" onclick="openUrl(\''
-     +esc(apk.url)+'\')">ダウンロード</button>':"")
+   +(apk.url?'<button class="btn" onclick="downloadApkUpdate(\''
+     +esc(apk.url)+'\','+apk.versionCode+')">ダウンロード</button>':"")
    +'<button class="btn sub" onclick="laterApkNotice(\''
    +key+'\')">後で</button>');});}
+window.downloadApkUpdate=function(url,versionCode){
+ queueDownloadCount(versionCode); // 同一版1回だけ加算
+ openUrl(url);};
 window.laterApkNotice=function(key){
  try{localStorage.setItem(key,L.loginDateKey(Date.now()));}catch(e){}
  closePopup();};

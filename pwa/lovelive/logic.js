@@ -926,6 +926,9 @@
   }
 
   var RELEASE_NOTES = [
+    { versionCode: 148, versionName: "1.3.18", notes: [
+      "アプリ内アップデート（APKダウンロード／Web更新の適用）もEPISODE STOREのダウンロード回数に含めるようになりました（同じバージョンは1台の端末で1回だけ数えます）"
+    ] },
     { versionCode: 147, versionName: "1.3.17", notes: [
       "ジャケット写真モードに切り替えできない不具合を修正しました（切替ボタンを押しても表示が変わらなくなっていました。ジャケット写真モードではジャケット写真／サムネイルを主表示し、プレイヤーは小さく隅に表示します）"
     ] },
@@ -1137,6 +1140,68 @@
   }
 
 
+  // EPISODE STORE download counting (Abacus counter). The
+  // store install button and in-app updates (APK download
+  // started / Web OTA update applied) share one counter key.
+  // Dedup is per versionCode on this device, across the APK
+  // and Web channels: the same version is counted at most
+  // once. Record shape: {done:[code...], pending:[code...]}.
+  // A send that is not confirmed (offline, HTTP error) stays
+  // pending and is retried on a later launch / update check;
+  // only a confirmed send moves a code to done, so a retry
+  // never re-counts a confirmed send. (If the request reached
+  // the server but the response was lost, a retry could in
+  // principle count twice; the counter API has no idempotency
+  // key, so this is a best-effort approximate count.)
+  var DOWNLOAD_COUNTER_NAMESPACE = "youkona3-ux.github.io";
+  var DOWNLOAD_COUNTER_KEY = "lovelive-downloads";
+  function downloadCounterUrl() {
+    return "https://abacus.jasoncameron.dev/hit/"
+      + DOWNLOAD_COUNTER_NAMESPACE + "/" + DOWNLOAD_COUNTER_KEY;
+  }
+  function normalizeDownloadCountRecord(raw) {
+    var out = { done: [], pending: [] };
+    if (!raw || typeof raw !== "object") return out;
+    ["done", "pending"].forEach(function (field) {
+      var seen = {};
+      (Array.isArray(raw[field]) ? raw[field] : []).forEach(
+        function (code) {
+          if (Number.isInteger(code) && code > 0 && !seen[code]
+              && out.done.indexOf(code) < 0) {
+            seen[code] = true; out[field].push(code);
+          }
+        });
+    });
+    out.done.sort(function (a, b) { return a - b; });
+    out.pending.sort(function (a, b) { return a - b; });
+    if (out.done.length > 50) out.done = out.done.slice(-50);
+    return out;
+  }
+  function enqueueDownloadCount(record, versionCode) {
+    var rec = normalizeDownloadCountRecord(record);
+    if (!Number.isInteger(versionCode) || versionCode <= 0
+        || rec.done.indexOf(versionCode) >= 0
+        || rec.pending.indexOf(versionCode) >= 0)
+      return { record: rec, added: false };
+    rec.pending.push(versionCode);
+    rec.pending.sort(function (a, b) { return a - b; });
+    return { record: rec, added: true };
+  }
+  function completeDownloadCount(record, versionCode) {
+    var rec = normalizeDownloadCountRecord(record);
+    rec.pending = rec.pending.filter(function (c) {
+      return c !== versionCode;
+    });
+    if (Number.isInteger(versionCode) && versionCode > 0
+        && rec.done.indexOf(versionCode) < 0) {
+      rec.done.push(versionCode);
+      rec.done.sort(function (a, b) { return a - b; });
+      if (rec.done.length > 50) rec.done = rec.done.slice(-50);
+    }
+    return rec;
+  }
+
+
   var api = {
     GROUPS: GROUPS, groupById: groupById,
     groupVisible: groupVisible, groupsMentioned: groupsMentioned,
@@ -1183,7 +1248,13 @@
     UPDATE_WEB_FILES: UPDATE_WEB_FILES,
     isHttpsUrl: isHttpsUrl,
     validateUpdateManifest: validateUpdateManifest,
-    decideUpdate: decideUpdate
+    decideUpdate: decideUpdate,
+    DOWNLOAD_COUNTER_NAMESPACE: DOWNLOAD_COUNTER_NAMESPACE,
+    DOWNLOAD_COUNTER_KEY: DOWNLOAD_COUNTER_KEY,
+    downloadCounterUrl: downloadCounterUrl,
+    normalizeDownloadCountRecord: normalizeDownloadCountRecord,
+    enqueueDownloadCount: enqueueDownloadCount,
+    completeDownloadCount: completeDownloadCount
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.LoveLogic = api;

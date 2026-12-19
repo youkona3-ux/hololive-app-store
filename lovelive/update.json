@@ -1,38 +1,38 @@
 {
  "schemaVersion": 1,
  "web": {
-  "versionCode": 147,
-  "versionName": "1.3.17",
+  "versionCode": 148,
+  "versionName": "1.3.18",
   "minAppVersionCode": 135,
-  "releaseNotes": "v1.3.17: ジャケット写真モードに切り替えできない不具合を修正しました（切替ボタンを押しても表示が変わらなくなっていました。ジャケット写真モードではジャケット写真／サムネイルを主表示し、プレイヤーは小さく隅に表示します）。",
+  "releaseNotes": "v1.3.18: アプリ内アップデート（APKダウンロード／Web更新の適用）もEPISODE STOREのダウンロード回数に含めるようになりました（同じバージョンは1台の端末で1回だけ数えます）。",
   "files": [
    {
     "path": "index.html",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/147/index.html",
-    "sha256": "68a74f1e95e99cbf78679593bc26236e52ef04bdb3199c97465d02d565b35b27"
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/148/index.html",
+    "sha256": "01d7b480746d0a26a8f36f7073befdb8e438705c76664828c48f5edb6f334460"
    },
    {
     "path": "logic.js",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/147/logic.js",
-    "sha256": "bfa085421ad165c8ddb1ab6e16e5edcfc509713938957ba052d15a31c6fee42d"
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/148/logic.js",
+    "sha256": "eb2930be1a7cc3401368b9134edad06a72cdbfeb66406eab9e339c619679545f"
    },
    {
     "path": "roster.js",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/147/roster.js",
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/148/roster.js",
     "sha256": "87ba88b84b6c0f67e1b776fc9a59139efdcd5d97b4495328cbc4b711aa6222f8"
    },
    {
     "path": "birthdays.js",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/147/birthdays.js",
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/148/birthdays.js",
     "sha256": "e89a6814f5a1407801a226e81160f54c46fa5b702fa9585710801883eb2a379d"
    }
   ]
  },
  "apk": {
-  "versionCode": 147,
-  "versionName": "1.3.17",
-  "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/apk/LOVELIVE_INFO_1.3.17.apk",
-  "sha256": "96399392be3d2db66a375857f2ebd3e00a12c0835b1dc23539c016fc50249641",
-  "releaseNotes": "v1.3.17: ジャケット写真モードに切り替えできない不具合を修正しました（切替ボタンを押しても表示が変わらなくなっていました。ジャケット写真モードではジャケット写真／サムネイルを主表示し、プレイヤーは小さく隅に表示します）。"
+  "versionCode": 148,
+  "versionName": "1.3.18",
+  "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/apk/LOVELIVE_INFO_1.3.18.apk",
+  "sha256": "1d1e066f0adc1c7bb93b5d559b1f48fc4df887b1bade924bd70144df3d3f9297",
+  "releaseNotes": "v1.3.18: アプリ内アップデート（APKダウンロード／Web更新の適用）もEPISODE STOREのダウンロード回数に含めるようになりました（同じバージョンは1台の端末で1回だけ数えます）。"
  }
 }

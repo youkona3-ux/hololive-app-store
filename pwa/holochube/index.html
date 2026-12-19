@@ -858,14 +858,15 @@ function maybeShowApkUpdatePopup(){
   +'<div class="upBtns">'
   +(apk.url
     ?'<button class="btn" onclick="openApkUpdate(\''
-      +esc(apk.url)+'\')">ダウンロード</button>'
+      +esc(apk.url)+'\','+apk.versionCode+')">ダウンロード</button>'
     :"")
   +'<button class="btn sub2" onclick="dismissApkUpdate('
   +apk.versionCode+')">後で</button>'
   +"</div></div>";
  el.classList.remove("hidden");
 }
-window.openApkUpdate=function(url){
+window.openApkUpdate=function(url,versionCode){
+ queueDownloadCount(versionCode); // 同一版1回だけ加算
  var el=document.getElementById("updatePopup");
  if(el)el.classList.add("hidden");
  openUrl(url);
@@ -903,7 +904,43 @@ function applyWebUpdate(web){
   if(result!=="ok")throw new Error(String(result));
  });
 }
+
+// --- EPISODE STORE download counting (in-app updates) ---
+// Same Abacus key as the store install button. Native app
+// only: the PWA build shares this file but must not count
+// (no AndroidUpdate bridge there). Dedup/retry record is in
+// localStorage "downloadCountV1" (see logic.js helpers).
+var downloadCountSending=false;
+function loadDownloadCountRecord(){
+ try{return L.normalizeDownloadCountRecord(JSON.parse(
+  localStorage.getItem("downloadCountV1")||"null"));}
+ catch(e){return L.normalizeDownloadCountRecord(null);}}
+function saveDownloadCountRecord(rec){
+ try{localStorage.setItem("downloadCountV1",
+  JSON.stringify(rec));}catch(e){}}
+function flushDownloadCounts(){
+ if(downloadCountSending)return Promise.resolve(false);
+ var rec=loadDownloadCountRecord();
+ if(!rec.pending.length)return Promise.resolve(true);
+ downloadCountSending=true;
+ var code=rec.pending[0];
+ return httpGet(L.downloadCounterUrl()).then(function(r){
+  downloadCountSending=false;
+  if(r.status===200){
+   saveDownloadCountRecord(L.completeDownloadCount(
+    loadDownloadCountRecord(),code));
+   return flushDownloadCounts();}
+  return false; // 未確認: pendingのまま次回起動/確認時に再送
+ }).catch(function(){downloadCountSending=false;return false;});}
+function queueDownloadCount(versionCode){
+ if(!(window.AndroidUpdate&&window.AndroidUpdate.applyWebUpdate))
+  return Promise.resolve(false);
+ var q=L.enqueueDownloadCount(
+  loadDownloadCountRecord(),versionCode);
+ saveDownloadCountRecord(q.record);
+ return flushDownloadCounts();}
 function checkForUpdates(manual){
+ flushDownloadCounts(); // 前回未送信分の再送
  var url=updateManifestUrl();
  if(!url){
   setUpdateStatus("unset",
@@ -930,6 +967,7 @@ function checkForUpdates(manual){
   queueApkUpdate(decision.apkUpdate,manual);
   if(decision.webUpdate){
    return applyWebUpdate(decision.webUpdate).then(function(){
+    queueDownloadCount(decision.webUpdate.versionCode);
     setUpdateStatus("applied",
      "Web更新"+(decision.webUpdate.versionName
        ?" v"+decision.webUpdate.versionName:"")
@@ -2020,7 +2058,17 @@ var TABS=[["home","ホーム",'<img class="tabIcon" src="home-icon.jpg" alt="">'
  ["talents","タレント",'<img class="tabIcon" src="talents-icon.jpg" alt="">'],
  ["favorites","お気に入り",'<img class="tabIcon" src="favorites-icon.jpg" alt="">'],
  ["settings","設定",'<img class="tabIcon" src="settings-icon.jpg" alt="">']];
+// IME変換中は画面全体の再描画を保留する（定期取得の完了で
+// input要素を作り直すと変換が中断されるため）。タレント検索は
+// 結果部分だけを更新するので変換中でも絞込みは効く。
+var imeComposing=false,renderPending=false;
+document.addEventListener("compositionstart",function(){imeComposing=true;},true);
+document.addEventListener("compositionend",function(){
+ imeComposing=false;
+ if(renderPending){renderPending=false;setTimeout(function(){render();},0);}
+},true);
 function render(){
+ if(imeComposing){renderPending=true;return;}
  document.getElementById("tabbar").innerHTML=TABS.map(function(t){
    return '<button class="'+(state.tab===t[0]?"on":"")+'" onclick="setTab(\''+t[0]+'\')">'
      +'<span class="ic">'+t[2]+"</span>"+t[1]+"</button>";
