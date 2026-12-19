@@ -221,6 +221,15 @@ input[type=text],input[type=url]{width:100%;max-width:100%;padding:9px;border:1p
  padding:8px 12px;font-size:12px;margin-bottom:10px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
+<script>
+/* PWA install: capture beforeinstallprompt early so it is not missed */
+window.__pwaInstallEvent=null;
+window.addEventListener('beforeinstallprompt',function(e){
+ e.preventDefault();
+ window.__pwaInstallEvent=e;
+ if(window.__pwaInstallReady)window.__pwaInstallReady();
+});
+</script>
 <meta name="theme-color" content="#e4007f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2148,6 +2157,106 @@ setTimeout(function(){
 var closed=false;try{closed=localStorage.getItem('pwaNoticeClosed')==='1'}catch(e){}
 if(!closed){var n=document.getElementById('pwaNotice');if(n)n.style.display='block';}
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+})();
+</script>
+<!-- PWA install prompt (first visit only) -->
+<div id="pwaInstallBanner" role="dialog" aria-label="ホーム画面に追加" style="display:none;position:fixed;left:8px;right:8px;bottom:76px;z-index:10000;background:#fff;border:1px solid #ddd;border-radius:14px;padding:12px;box-shadow:0 6px 24px rgba(0,0,0,.22);color:#222;font-size:13px;line-height:1.5">
+ <div style="display:flex;gap:10px;align-items:center">
+  <img src="icon-192.png" alt="" width="44" height="44" style="border-radius:10px;flex:none">
+  <div style="flex:1;min-width:0"><b>ラブライブ！infoをホーム画面に追加</b><br>
+  <span id="pwaInstallDesc">ホーム画面から、アプリのようにすぐ起動できます。</span></div>
+ </div>
+ <div id="pwaInstallSteps" style="display:none;margin-top:8px;background:#f6f6f8;border-radius:10px;padding:8px 12px"></div>
+ <div style="display:flex;gap:8px;margin-top:10px">
+  <button id="pwaInstallBtn" type="button" style="flex:1;padding:10px 12px;border:none;border-radius:999px;background:#e4007f;color:#fff;font-weight:700;font-size:14px;cursor:pointer">ホーム画面に追加する</button>
+  <button id="pwaInstallClose" type="button" style="padding:10px 16px;border:1px solid #ccc;border-radius:999px;background:#fff;font-size:14px;cursor:pointer">閉じる</button>
+ </div>
+</div>
+<script>
+(function(){
+ var KEY='pwaInstallPromptClosed:lovelive';
+ function isStandalone(){
+  return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)
+   ||window.navigator.standalone===true;
+ }
+ var closed=false;
+ try{closed=localStorage.getItem(KEY)==='1';}catch(e){}
+ if(closed||isStandalone())return;
+ var banner=document.getElementById('pwaInstallBanner');
+ var btn=document.getElementById('pwaInstallBtn');
+ var closeBtn=document.getElementById('pwaInstallClose');
+ var steps=document.getElementById('pwaInstallSteps');
+ var desc=document.getElementById('pwaInstallDesc');
+ if(!banner||!btn||!closeBtn)return;
+ var ua=navigator.userAgent||'';
+ var isIOS=/iPhone|iPad|iPod/.test(ua)
+  ||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ var isIOSSafari=isIOS&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+ var isAndroid=/Android/.test(ua);
+ var mode=null; /* 'prompt' | 'ios' | 'generic' */
+ var shown=false;
+ function remember(){try{localStorage.setItem(KEY,'1');}catch(e){}}
+ function hide(){banner.style.display='none';shown=false;}
+ function show(m){
+  if(shown&&mode==='prompt')return;
+  mode=m;shown=true;
+  /* stack above the PWA limitations notice when it is visible */
+  var notice=document.getElementById('pwaNotice');
+  var bottom=76;
+  if(notice&&notice.style.display==='block'&&notice.offsetHeight){
+   bottom=76+notice.offsetHeight+8;
+  }
+  banner.style.bottom=bottom+'px';
+  banner.style.display='block';
+ }
+ window.__pwaInstallReady=function(){
+  if(!isStandalone())show('prompt');
+ };
+ window.addEventListener('appinstalled',function(){remember();hide();});
+ closeBtn.addEventListener('click',function(){remember();hide();});
+ btn.addEventListener('click',function(){
+  if(mode==='prompt'&&window.__pwaInstallEvent){
+   var ev=window.__pwaInstallEvent;
+   window.__pwaInstallEvent=null;
+   ev.prompt();
+   if(ev.userChoice){
+    ev.userChoice.then(function(){remember();hide();})
+     .catch(function(){remember();hide();});
+   }else{remember();hide();}
+   return;
+  }
+  if(steps.style.display==='block'){remember();hide();return;}
+  /* iOS / generic: no programmatic install, show the manual steps */
+  if(mode==='ios'&&isIOSSafari){
+   steps.innerHTML='1. 画面下（iPadは上）の<b>共有ボタン</b>をタップ<br>'
+    +'2. <b>「ホーム画面に追加」</b>を選ぶ<br>'
+    +'3. <b>「追加」</b>をタップ';
+  }else if(mode==='ios'){
+   steps.innerHTML='このブラウザでは追加できない場合があります。<br>'
+    +'ページのURLをコピーして<b>Safari</b>で開き、<b>共有ボタン</b>→<b>「ホーム画面に追加」</b>→<b>「追加」</b>の順に操作してください。';
+  }else{
+   steps.innerHTML='ブラウザの<b>メニュー（︙）</b>から<b>「アプリをインストール」</b>または<b>「ホーム画面に追加」</b>を選んでください。';
+  }
+  steps.style.display='block';
+  desc.textContent='次の手順でホーム画面に追加できます。';
+  btn.textContent='わかりました';
+  show(mode);
+ });
+ /* first-visit decision */
+ setTimeout(function(){
+  if(isStandalone())return;
+  if(window.__pwaInstallEvent){show('prompt');return;}
+  if(isIOS){show('ios');return;}
+  if(isAndroid){
+   /* give beforeinstallprompt a chance to fire first */
+   setTimeout(function(){
+    if(isStandalone()||shown)return;
+    show(window.__pwaInstallEvent?'prompt':'generic');
+   },4000);
+  }
+  /* desktop without beforeinstallprompt: stay hidden;
+     __pwaInstallReady shows the banner if the event arrives later */
+ },800);
 })();
 </script>
 </body>
