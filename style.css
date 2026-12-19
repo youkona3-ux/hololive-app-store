@@ -149,3 +149,4 @@ summary{cursor:pointer;color:var(--blue);font-size:14px}
   background:linear-gradient(90deg,var(--cyan),var(--blue));border-radius:999px;padding:12px 24px}
 .review-submit:hover{filter:brightness(1.06)}
 .app-card-meta{flex-wrap:wrap}
+.inapp-warning{background:#fff3cd;border:1px solid #e6c65c;color:#5c4a00;border-radius:10px;padding:10px 12px;font-size:13px;margin:10px 2px}

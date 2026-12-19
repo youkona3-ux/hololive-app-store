@@ -75,9 +75,51 @@
   }
   Object.keys(APPS).forEach(fetchDownloadCount);
 
+  // X（Twitter）等のアプリ内ブラウザではAPKダウンロードが
+  // ブロックされることがある。その場合はカウントせず、
+  // 外部ブラウザで開くよう案内する。
+  function inAppBrowserName() {
+    var ua = navigator.userAgent || "";
+    if (/Twitter|TwitterAndroid/i.test(ua)) return "X（Twitter）";
+    if (/FBAN|FBAV|FB_IAB/i.test(ua)) return "Facebook";
+    if (/Instagram/i.test(ua)) return "Instagram";
+    if (/\bLine\//i.test(ua)) return "LINE";
+    if (/MicroMessenger/i.test(ua)) return "WeChat";
+    return null;
+  }
+  var inAppName = inAppBrowserName();
+  if (inAppName && document.querySelector("[data-download-app]")) {
+    var banner = document.createElement("p");
+    banner.className = "inapp-warning";
+    banner.textContent = inAppName + "のアプリ内ブラウザではAPKをダウンロードできない場合があります。" +
+      "右上のメニューから「ブラウザで開く」を選ぶか、下のボタンを押して外部ブラウザで開いてからインストールしてください。";
+    var row = document.querySelector(".install-btn-row");
+    if (row && row.parentNode) row.parentNode.insertBefore(banner, row);
+  }
+
   document.querySelectorAll("[data-download-app]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
+    btn.addEventListener("click", function (ev) {
       var app = btn.getAttribute("data-download-app");
+      if (inAppName) {
+        // ダウンロードできない環境ではカウントしない。
+        // Androidでは外部ブラウザ（Chrome）でこのページを開き直す。
+        ev.preventDefault();
+        if (/Android/i.test(navigator.userAgent || "")) {
+          var url = location.href.replace(/^https?:\/\//, "");
+          location.href = "intent://" + url +
+            "#Intent;scheme=https;package=com.android.chrome;end";
+          setTimeout(function () {
+            alert(inAppName + "のアプリ内ブラウザではダウンロードできません。" +
+              "右上のメニューから「ブラウザで開く」を選んでください。");
+          }, 800);
+        } else {
+          alert(inAppName + "のアプリ内ブラウザではダウンロードできません。" +
+            "メニューから「ブラウザで開く」を選んでください。");
+        }
+        return;
+      }
+      // 実際にダウンロードが始まる操作でのみ加算する
+      // （ページ表示・プリフェッチでは加算しない）。
       // ダウンロード自体は止めず、裏で1回分を加算する
       fetch(COUNTER_API + "/hit/" + COUNTER_NS + "/" + app + "-downloads",
             { cache: "no-store", keepalive: true })
