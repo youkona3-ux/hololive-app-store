@@ -1,0 +1,33 @@
+name: unzip-v1319
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply lovelive v1.3.19
+        run: |
+          set -euo pipefail
+          test -f episode-store-v1319.zip
+          unzip -l episode-store-v1319.zip
+          expected=$(printf '%s\n' 'lovelive.html' 'lovelive/update.json' 'lovelive/web/149/index.html' 'lovelive/web/149/logic.js' 'lovelive/web/149/roster.js' 'lovelive/web/149/birthdays.js' 'lovelive/apk/LOVELIVE_INFO_1.3.19.apk' 'pwa/lovelive/index.html' 'pwa/lovelive/logic.js' 'pwa/lovelive/roster.js' 'pwa/lovelive/birthdays.js' 'pwa/lovelive/sw.js' | sort)
+          actual=$(unzip -Z1 episode-store-v1319.zip | grep -v '/$' | sort)
+          if [ "$expected" != "$actual" ]; then
+            echo "Unexpected ZIP contents:"
+            echo "$actual"
+            exit 1
+          fi
+          unzip -o episode-store-v1319.zip -d .
+          rm -rf lovelive/web/148
+          rm -f lovelive/apk/LOVELIVE_INFO_1.3.18.apk
+          rm -f episode-store-v1319.zip
+          rm -f .github/workflows/unzip-v1319.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git diff --cached --stat
+          git commit -m "Update lovelive info to v1.3.19"
+          git push
