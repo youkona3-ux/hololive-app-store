@@ -68,6 +68,9 @@ code{font-size:.9em;background:var(--card);padding:1px 5px;border-radius:4px}
 .install-btn{display:block;text-align:center;color:#fff;font-weight:700;font-size:16px;
   background:linear-gradient(90deg,var(--cyan),var(--blue));border-radius:999px;padding:13px 24px}
 .install-btn:hover{text-decoration:none;filter:brightness(1.06)}
+.install-btn-row{display:flex;gap:10px}
+.install-btn-row .install-btn{flex:1 1 0;min-width:0;padding:13px 10px;white-space:nowrap}
+.install-btn.pwa-btn{background:#fff;color:var(--blue);border:2px solid var(--blue);padding:11px 10px}
 .install-note{color:var(--sub);font-size:13px;margin:10px 2px 0}
 
 /* スクリーンショット */
