@@ -1,38 +1,38 @@
 {
   "schemaVersion": 1,
   "web": {
-    "versionCode": 100,
-    "versionName": "1.0.0",
+    "versionCode": 101,
+    "versionName": "1.0.1",
     "minAppVersionCode": 100,
-    "releaseNotes": "イヤホンチェック初版。聴感15項目評価、周波数帯テストと得意帯グラフ、帯域ごとの得意曲（YouTube埋め込み）、ロスレス再生、エージング再生、視聴記録・比較・ランキング",
+    "releaseNotes": "エージング再生が停止できない不具合を修正。再生中は画面下に大きな停止ボタンを常時表示し、どの画面からでも停止可能に。参考動画（YouTube）も停止ボタンで止まります",
     "files": [
       {
         "path": "index.html",
-        "url": "https://youkona3-ux.github.io/hololive-app-store/earphone/web/100/index.html",
-        "sha256": "273ec176c9d6e98c7fd19b6adf983ce6e995abeac24f2ce7d7b8edd26dadcaf1"
+        "url": "https://youkona3-ux.github.io/hololive-app-store/earphone/web/101/index.html",
+        "sha256": "09eaa759106b572402d61370b3d6730f9c5fe6a442134eea8501cc35b9761fe5"
       },
       {
         "path": "logic.js",
-        "url": "https://youkona3-ux.github.io/hololive-app-store/earphone/web/100/logic.js",
-        "sha256": "9d792a3f734fabc043b4d0142c6988eca680674d18fce309bce9af8bacb62e68"
+        "url": "https://youkona3-ux.github.io/hololive-app-store/earphone/web/101/logic.js",
+        "sha256": "5a9bf0a0a5d2201d8877135674f2818b5b1e649d66417a1c88785b749a795b27"
       },
       {
         "path": "roster.js",
-        "url": "https://youkona3-ux.github.io/hololive-app-store/earphone/web/100/roster.js",
+        "url": "https://youkona3-ux.github.io/hololive-app-store/earphone/web/101/roster.js",
         "sha256": "2db8738f647804fedef2074d3932302600620deac559e6321a85f2fce18133e0"
       },
       {
         "path": "birthdays.js",
-        "url": "https://youkona3-ux.github.io/hololive-app-store/earphone/web/100/birthdays.js",
+        "url": "https://youkona3-ux.github.io/hololive-app-store/earphone/web/101/birthdays.js",
         "sha256": "2e803d35118e3e57b12476bc80d3f5e70be1f72dae69b49c9b1fd309824a57b6"
       }
     ]
   },
   "apk": {
-    "versionCode": 100,
-    "versionName": "1.0.0",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/earphone/apk/EARPHONE_CHECK_1.0.0.apk",
-    "sha256": "0514715b6cf9b7e8bad911ac0ac611ee65a49d49c1fd736b6b9c0501fa6337d1",
-    "releaseNotes": "イヤホンチェック初版。聴感15項目評価、周波数帯テストと得意帯グラフ、帯域ごとの得意曲（YouTube埋め込み）、ロスレス再生、エージング再生、視聴記録・比較・ランキング"
+    "versionCode": 101,
+    "versionName": "1.0.1",
+    "url": "https://youkona3-ux.github.io/hololive-app-store/earphone/apk/EARPHONE_CHECK_1.0.1.apk",
+    "sha256": "ed54948602e6e2541b046f84e9577b8f99ff11420e1ad508f54411423f1605a0",
+    "releaseNotes": "エージング再生が停止できない不具合を修正。再生中は画面下に大きな停止ボタンを常時表示し、どの画面からでも停止可能に。参考動画（YouTube）も停止ボタンで止まります"
   }
 }

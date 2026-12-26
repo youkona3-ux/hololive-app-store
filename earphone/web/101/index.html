@@ -90,20 +90,25 @@ canvas.chart{width:100%;height:auto;display:block}
 .track b{display:block;font-size:14px;word-break:break-all}
 .track span{font-size:11.5px;color:#7d879c}
 .time{font-variant-numeric:tabular-nums;color:#93a0b8;font-size:12.5px}
+#burnStopFloat{position:fixed;left:16px;right:16px;bottom:86px;z-index:60;
+ display:none;background:#c22e4a;color:#fff;border:none;border-radius:999px;
+ padding:16px;font-size:17px;font-weight:800;cursor:pointer;
+ box-shadow:0 6px 24px rgba(0,0,0,.55)}
 </style>
 </head>
 <body>
-<header><h1>イヤホンチェック</h1><div id="verLabel">v1.0.0</div></header>
+<header><h1>イヤホンチェック</h1><div id="verLabel">v1.0.1</div></header>
 <main id="main"></main>
 <nav class="tabs" id="tabs"></nav>
+<button id="burnStopFloat" onclick="burnStop()">■ エージング停止</button>
 <div id="popupWrap"><div id="popup"></div></div>
 <script src="roster.js"></script>
 <script src="birthdays.js"></script>
 <script src="logic.js"></script>
 <script>
 "use strict";
-var APP_NAME="イヤホンチェック",APP_VERSION_CODE=100,
- APP_VERSION_NAME="1.0.0";
+var APP_NAME="イヤホンチェック",APP_VERSION_CODE=101,
+ APP_VERSION_NAME="1.0.1";
 var DEFAULT_UPDATE_MANIFEST_URL=
  "https://youkona3-ux.github.io/hololive-app-store/earphone/update.json";
 var L=window.EarphoneLogic,D=window.EarphoneData;
@@ -274,7 +279,10 @@ window.setVolume=function(v){toneVolume=v/100;
  if(el)el.textContent=v+"%";
  toneNodes.forEach(function(n){if(n.gain)
   n.gain.gain.setTargetAtTime(toneVolume,audioCtx.currentTime,0.02);});};
-function stopNodes(){toneNodes.forEach(function(n){
+function stopNodes(){
+ if(audioCtx&&audioCtx.state==="running"){
+  try{audioCtx.suspend();}catch(e){}}
+ toneNodes.forEach(function(n){
  try{if(n.src)n.src.stop();}catch(e){}
  try{if(n.src)n.src.disconnect();}catch(e){}
  try{if(n.gain)n.gain.disconnect();}catch(e){}});
@@ -530,30 +538,31 @@ var burn={playing:false,mode:"pink",minutes:60,endsAt:0,timer:null,
 window.setBurnMode=function(m){burn.mode=m;render();};
 window.setBurnMinutes=function(v){burn.minutes=Number(v);render();};
 function burnStart(){
- stopTone();ensureCtx();
- if(burn.mode==="pink")playPink();
- else if(burn.mode==="sweep"){
-  // スイープを繰り返す
+ burnStop(true,true);stopTone();ensureCtx();
+ burn.playing=true;
+ if(burn.mode==="sweep"){
   (function loop(){if(!burn.playing)return;playSweep();
    burn.timer=setTimeout(loop,15500);})();}
- else{ // ミックス: ピンクノイズ＋低域スイープ交互は簡易にピンク
-  playPink();}
- burn.playing=true;
+ else playPink();
  burn.endsAt=Date.now()+burn.minutes*60000;
  clearInterval(burn.tick);
  burn.tick=setInterval(function(){
   var el=document.getElementById("burnRemain");
   var remain=Math.max(0,burn.endsAt-Date.now());
   if(el)el.textContent="残り "+fmtTime(remain/1000);
-  if(remain<=0)burnStop(true);},500);
+  if(remain<=0)burnStop(false,true);},500);
  render();}
-function burnStop(done){
- burn.playing=false;clearInterval(burn.tick);
- if(burn.timer)clearTimeout(burn.timer);
+function burnStop(silent,finished){
+ burn.playing=false;clearInterval(burn.tick);burn.tick=null;
+ if(burn.timer){clearTimeout(burn.timer);burn.timer=null;}
  stopTone();
- if(done)alert("エージング再生が終了しました");
+ var f=document.getElementById("burnYtFrame");
+ if(f){try{f.contentWindow.postMessage(
+  '{"event":"command","func":"pauseVideo","args":""}',"*");}catch(e){}
+  f.removeAttribute("src");f.src="about:blank";}
+ if(finished&&!silent)alert("エージング再生が終了しました");
  render();}
-window.burnStart=burnStart;window.burnStop=function(){burnStop(false);};
+window.burnStart=burnStart;window.burnStop=function(){burnStop(false,false);};
 function burnHtml(){
  var h='<div class="card"><h2>エージング（バーンイン）</h2>'
   +'<div class="note">エージングで音が変わるかどうかは諸説あり、'
@@ -586,14 +595,16 @@ function burnHtml(){
  h+='<div class="card"><h2>参考動画（YouTube）</h2>'
   +'<div style="position:relative;padding-top:56.25%;background:#000;'
   +'border-radius:12px;overflow:hidden">'
-  +'<iframe src="https://www.youtube.com/embed/d3qYGhdhrJk?rel=0" '
+  +'<iframe id="burnYtFrame" src="https://www.youtube.com/embed/d3qYGhdhrJk?rel=0&enablejsapi=1" '
   +'title="エージング音" style="position:absolute;inset:0;width:100%;'
   +'height:100%;border:0" allow="accelerometer; autoplay; '
   +'encrypted-media; picture-in-picture" allowfullscreen '
   +'referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'
   +'<div style="margin-top:10px"><b>【エージング音】ヘッドホン音質改善音'
   +' v.3 (2026) | Ultimate Headphone Burn-in</b>'
-  +'<div class="note">音と科学 エージング音Ch</div></div></div>';
+  +'<div class="note">音と科学 エージング音Ch</div>'
+  +'<button class="btn danger" onclick="burnStop()">■ 動画を停止</button>'
+  +'</div></div>';
  return h;}
 
 // ---------- 記録・比較 ----------
@@ -901,6 +912,8 @@ function render(){
  if(state.tab==="check")
   setTimeout(function(){drawBandChart("bandChart",
    [{name:state.draft.name||"評価中",bands:state.draft.bands}]);},0);
+ var bf=document.getElementById("burnStopFloat");
+ if(bf)bf.style.display=burn.playing?"block":"none";
  var vl=document.getElementById("volLabel");
  if(vl)vl.textContent=Math.round(toneVolume*100)+"%";
  updateSeek();}

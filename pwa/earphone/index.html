@@ -90,27 +90,42 @@ canvas.chart{width:100%;height:auto;display:block}
 .track b{display:block;font-size:14px;word-break:break-all}
 .track span{font-size:11.5px;color:#7d879c}
 .time{font-variant-numeric:tabular-nums;color:#93a0b8;font-size:12.5px}
+#burnStopFloat{position:fixed;left:16px;right:16px;bottom:86px;z-index:60;
+ display:none;background:#c22e4a;color:#fff;border:none;border-radius:999px;
+ padding:16px;font-size:17px;font-weight:800;cursor:pointer;
+ box-shadow:0 6px 24px rgba(0,0,0,.55)}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
+<script>
+/* PWA install: capture beforeinstallprompt early so it is not missed */
+window.__pwaInstallEvent=null;
+window.addEventListener('beforeinstallprompt',function(e){
+ e.preventDefault();
+ window.__pwaInstallEvent=e;
+ if(window.__pwaInstallReady)window.__pwaInstallReady();
+});
+</script>
 <meta name="theme-color" content="#0b0e14">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="イヤホンチェック">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__pwaInstallPrompt=e;});</script>
+<link rel="icon" type="image/png" href="icon-192.png">
 </head>
 <body>
-<header><h1>イヤホンチェック</h1><div id="verLabel">v1.0.0</div></header>
+<header><h1>イヤホンチェック</h1><div id="verLabel">v1.0.1</div></header>
 <main id="main"></main>
 <nav class="tabs" id="tabs"></nav>
+<button id="burnStopFloat" onclick="burnStop()">■ エージング停止</button>
 <div id="popupWrap"><div id="popup"></div></div>
 <script src="roster.js"></script>
 <script src="birthdays.js"></script>
 <script src="logic.js"></script>
 <script>
 "use strict";
-var APP_NAME="イヤホンチェック",APP_VERSION_CODE=100,
- APP_VERSION_NAME="1.0.0";
+var APP_NAME="イヤホンチェック",APP_VERSION_CODE=101,
+ APP_VERSION_NAME="1.0.1";
 var DEFAULT_UPDATE_MANIFEST_URL=
  "https://youkona3-ux.github.io/hololive-app-store/earphone/update.json";
 var L=window.EarphoneLogic,D=window.EarphoneData;
@@ -281,7 +296,10 @@ window.setVolume=function(v){toneVolume=v/100;
  if(el)el.textContent=v+"%";
  toneNodes.forEach(function(n){if(n.gain)
   n.gain.gain.setTargetAtTime(toneVolume,audioCtx.currentTime,0.02);});};
-function stopNodes(){toneNodes.forEach(function(n){
+function stopNodes(){
+ if(audioCtx&&audioCtx.state==="running"){
+  try{audioCtx.suspend();}catch(e){}}
+ toneNodes.forEach(function(n){
  try{if(n.src)n.src.stop();}catch(e){}
  try{if(n.src)n.src.disconnect();}catch(e){}
  try{if(n.gain)n.gain.disconnect();}catch(e){}});
@@ -537,30 +555,31 @@ var burn={playing:false,mode:"pink",minutes:60,endsAt:0,timer:null,
 window.setBurnMode=function(m){burn.mode=m;render();};
 window.setBurnMinutes=function(v){burn.minutes=Number(v);render();};
 function burnStart(){
- stopTone();ensureCtx();
- if(burn.mode==="pink")playPink();
- else if(burn.mode==="sweep"){
-  // スイープを繰り返す
+ burnStop(true,true);stopTone();ensureCtx();
+ burn.playing=true;
+ if(burn.mode==="sweep"){
   (function loop(){if(!burn.playing)return;playSweep();
    burn.timer=setTimeout(loop,15500);})();}
- else{ // ミックス: ピンクノイズ＋低域スイープ交互は簡易にピンク
-  playPink();}
- burn.playing=true;
+ else playPink();
  burn.endsAt=Date.now()+burn.minutes*60000;
  clearInterval(burn.tick);
  burn.tick=setInterval(function(){
   var el=document.getElementById("burnRemain");
   var remain=Math.max(0,burn.endsAt-Date.now());
   if(el)el.textContent="残り "+fmtTime(remain/1000);
-  if(remain<=0)burnStop(true);},500);
+  if(remain<=0)burnStop(false,true);},500);
  render();}
-function burnStop(done){
- burn.playing=false;clearInterval(burn.tick);
- if(burn.timer)clearTimeout(burn.timer);
+function burnStop(silent,finished){
+ burn.playing=false;clearInterval(burn.tick);burn.tick=null;
+ if(burn.timer){clearTimeout(burn.timer);burn.timer=null;}
  stopTone();
- if(done)alert("エージング再生が終了しました");
+ var f=document.getElementById("burnYtFrame");
+ if(f){try{f.contentWindow.postMessage(
+  '{"event":"command","func":"pauseVideo","args":""}',"*");}catch(e){}
+  f.removeAttribute("src");f.src="about:blank";}
+ if(finished&&!silent)alert("エージング再生が終了しました");
  render();}
-window.burnStart=burnStart;window.burnStop=function(){burnStop(false);};
+window.burnStart=burnStart;window.burnStop=function(){burnStop(false,false);};
 function burnHtml(){
  var h='<div class="card"><h2>エージング（バーンイン）</h2>'
   +'<div class="note">エージングで音が変わるかどうかは諸説あり、'
@@ -593,14 +612,16 @@ function burnHtml(){
  h+='<div class="card"><h2>参考動画（YouTube）</h2>'
   +'<div style="position:relative;padding-top:56.25%;background:#000;'
   +'border-radius:12px;overflow:hidden">'
-  +'<iframe src="https://www.youtube.com/embed/d3qYGhdhrJk?rel=0" '
+  +'<iframe id="burnYtFrame" src="https://www.youtube.com/embed/d3qYGhdhrJk?rel=0&enablejsapi=1" '
   +'title="エージング音" style="position:absolute;inset:0;width:100%;'
   +'height:100%;border:0" allow="accelerometer; autoplay; '
   +'encrypted-media; picture-in-picture" allowfullscreen '
   +'referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'
   +'<div style="margin-top:10px"><b>【エージング音】ヘッドホン音質改善音'
   +' v.3 (2026) | Ultimate Headphone Burn-in</b>'
-  +'<div class="note">音と科学 エージング音Ch</div></div></div>';
+  +'<div class="note">音と科学 エージング音Ch</div>'
+  +'<button class="btn danger" onclick="burnStop()">■ 動画を停止</button>'
+  +'</div></div>';
  return h;}
 
 // ---------- 記録・比較 ----------
@@ -908,6 +929,8 @@ function render(){
  if(state.tab==="check")
   setTimeout(function(){drawBandChart("bandChart",
    [{name:state.draft.name||"評価中",bands:state.draft.bands}]);},0);
+ var bf=document.getElementById("burnStopFloat");
+ if(bf)bf.style.display=burn.playing?"block":"none";
  var vl=document.getElementById("volLabel");
  if(vl)vl.textContent=Math.round(toneVolume*100)+"%";
  updateSeek();}
@@ -936,29 +959,105 @@ document.addEventListener("visibilitychange",function(){
  if(!document.hidden&&Date.now()-lastUpdateCheckAt>5*60000)
   checkUpdate(false);});
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+<!-- PWA install prompt (first visit only) -->
+<div id="pwaInstallBanner" role="dialog" aria-label="ホーム画面に追加" style="display:none;position:fixed;left:8px;right:8px;bottom:76px;z-index:10000;background:#fff;border:1px solid #ddd;border-radius:14px;padding:12px;box-shadow:0 6px 24px rgba(0,0,0,.22);color:#222;font-size:13px;line-height:1.5">
+ <div style="display:flex;gap:10px;align-items:center">
+  <img src="icon-192.png" alt="" width="44" height="44" style="border-radius:10px;flex:none">
+  <div style="flex:1;min-width:0"><b>イヤホンチェックをホーム画面に追加</b><br>
+  <span id="pwaInstallDesc">ホーム画面から、アプリのようにすぐ起動できます。</span></div>
+ </div>
+ <div id="pwaInstallSteps" style="display:none;margin-top:8px;background:#f6f6f8;border-radius:10px;padding:8px 12px"></div>
+ <div style="display:flex;gap:8px;margin-top:10px">
+  <button id="pwaInstallBtn" type="button" style="flex:1;padding:10px 12px;border:none;border-radius:999px;background:#1d9fd1;color:#fff;font-weight:700;font-size:14px;cursor:pointer">ホーム画面に追加する</button>
+  <button id="pwaInstallClose" type="button" style="padding:10px 16px;border:1px solid #ccc;border-radius:999px;background:#fff;font-size:14px;cursor:pointer">閉じる</button>
+ </div>
+</div>
 <script>
 (function(){
- var standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone;
- if(standalone)return;
- try{if(localStorage.getItem("pwaInstallPromptClosed:earphone"))return;}catch(e){}
- var bar=document.createElement("div");
- bar.style.cssText="position:fixed;left:12px;right:12px;bottom:86px;z-index:60;background:#121826;border:1px solid #2a3550;border-radius:16px;padding:14px;color:#e8ecf4;box-shadow:0 8px 30px rgba(0,0,0,.5)";
- bar.innerHTML="<b>イヤホンチェックをホーム画面に追加</b><div style='font-size:12.5px;color:#93a0b8;margin:6px 0'>PWA版（β）です。ホーム画面に追加するとアプリのように使えます。</div>";
- var add=document.createElement("button");add.textContent="ホーム画面に追加する";
- add.style.cssText="background:linear-gradient(135deg,#1d9fd1,#6a5ae0);color:#fff;border:none;border-radius:999px;padding:11px 18px;font-weight:700;margin-right:8px";
- var close=document.createElement("button");close.textContent="閉じる";
- close.style.cssText="background:#1a2236;color:#cfe6ff;border:1px solid #2a3550;border-radius:999px;padding:11px 18px";
- function dismiss(){try{localStorage.setItem("pwaInstallPromptClosed:earphone","1");}catch(e){}bar.remove();}
- close.onclick=dismiss;
- add.onclick=function(){
-  if(window.__pwaInstallPrompt){window.__pwaInstallPrompt.prompt();
-   window.__pwaInstallPrompt.userChoice.then(dismiss);}
-  else if(/iPhone|iPad/.test(navigator.userAgent))
-   alert("Safariの共有ボタンから「ホーム画面に追加」を選んでください。"),dismiss();
-  else alert("ブラウザのメニューから「ホーム画面に追加」を選んでください。"),dismiss();};
- bar.appendChild(add);bar.appendChild(close);
- document.body.appendChild(bar);
- if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+ var KEY='pwaInstallPromptClosed:earphone';
+ function isStandalone(){
+  return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)
+   ||window.navigator.standalone===true;
+ }
+ var closed=false;
+ try{closed=localStorage.getItem(KEY)==='1';}catch(e){}
+ if(closed||isStandalone())return;
+ var banner=document.getElementById('pwaInstallBanner');
+ var btn=document.getElementById('pwaInstallBtn');
+ var closeBtn=document.getElementById('pwaInstallClose');
+ var steps=document.getElementById('pwaInstallSteps');
+ var desc=document.getElementById('pwaInstallDesc');
+ if(!banner||!btn||!closeBtn)return;
+ var ua=navigator.userAgent||'';
+ var isIOS=/iPhone|iPad|iPod/.test(ua)
+  ||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ var isIOSSafari=isIOS&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+ var isAndroid=/Android/.test(ua);
+ var mode=null; /* 'prompt' | 'ios' | 'generic' */
+ var shown=false;
+ function remember(){try{localStorage.setItem(KEY,'1');}catch(e){}}
+ function hide(){banner.style.display='none';shown=false;}
+ function show(m){
+  if(shown&&mode==='prompt')return;
+  mode=m;shown=true;
+  /* stack above the PWA limitations notice when it is visible */
+  var notice=document.getElementById('pwaNotice');
+  var bottom=76;
+  if(notice&&notice.style.display==='block'&&notice.offsetHeight){
+   bottom=76+notice.offsetHeight+8;
+  }
+  banner.style.bottom=bottom+'px';
+  banner.style.display='block';
+ }
+ window.__pwaInstallReady=function(){
+  if(!isStandalone())show('prompt');
+ };
+ window.addEventListener('appinstalled',function(){remember();hide();});
+ closeBtn.addEventListener('click',function(){remember();hide();});
+ btn.addEventListener('click',function(){
+  if(mode==='prompt'&&window.__pwaInstallEvent){
+   var ev=window.__pwaInstallEvent;
+   window.__pwaInstallEvent=null;
+   ev.prompt();
+   if(ev.userChoice){
+    ev.userChoice.then(function(){remember();hide();})
+     .catch(function(){remember();hide();});
+   }else{remember();hide();}
+   return;
+  }
+  if(steps.style.display==='block'){remember();hide();return;}
+  /* iOS / generic: no programmatic install, show the manual steps */
+  if(mode==='ios'&&isIOSSafari){
+   steps.innerHTML='1. 画面下（iPadは上）の<b>共有ボタン</b>をタップ<br>'
+    +'2. <b>「ホーム画面に追加」</b>を選ぶ<br>'
+    +'3. <b>「追加」</b>をタップ';
+  }else if(mode==='ios'){
+   steps.innerHTML='このブラウザでは追加できない場合があります。<br>'
+    +'ページのURLをコピーして<b>Safari</b>で開き、<b>共有ボタン</b>→<b>「ホーム画面に追加」</b>→<b>「追加」</b>の順に操作してください。';
+  }else{
+   steps.innerHTML='ブラウザの<b>メニュー（︙）</b>から<b>「アプリをインストール」</b>または<b>「ホーム画面に追加」</b>を選んでください。';
+  }
+  steps.style.display='block';
+  desc.textContent='次の手順でホーム画面に追加できます。';
+  btn.textContent='わかりました';
+  show(mode);
+ });
+ /* first-visit decision */
+ setTimeout(function(){
+  if(isStandalone())return;
+  if(window.__pwaInstallEvent){show('prompt');return;}
+  if(isIOS){show('ios');return;}
+  if(isAndroid){
+   /* give beforeinstallprompt a chance to fire first */
+   setTimeout(function(){
+    if(isStandalone()||shown)return;
+    show(window.__pwaInstallEvent?'prompt':'generic');
+   },4000);
+  }
+  /* desktop without beforeinstallprompt: stay hidden;
+     __pwaInstallReady shows the banner if the event arrives later */
+ },800);
 })();
 </script>
 </body>
