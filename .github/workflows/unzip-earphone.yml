@@ -1,0 +1,67 @@
+name: Unzip earphone check (temporary)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/unzip-earphone.yml'
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract zip into repository paths
+        run: |
+          python3 - <<'PY'
+          import zipfile, pathlib, shutil, os
+          zpath = pathlib.Path('episode-store-earphone.zip')
+          assert zpath.exists(), 'zip not found'
+          tmp = pathlib.Path('/tmp/earphone_extract')
+          if tmp.exists():
+              shutil.rmtree(tmp)
+          tmp.mkdir(parents=True)
+          with zipfile.ZipFile(zpath) as z:
+              names = z.namelist()
+              print('ZIP contents:')
+              for n in names:
+                  print(' ', n)
+              z.extractall(tmp)
+          entries = [p for p in tmp.iterdir() if p.name not in ('__MACOSX',)]
+          src = tmp
+          if len(entries) == 1 and entries[0].is_dir():
+              inner = list(entries[0].iterdir())
+              inner_names = {p.name for p in inner}
+              if inner_names & {'index.html', 'earphone.html', 'pwa'}:
+                  src = entries[0]
+                  print('Stripping single top folder:', src.name)
+          for root, dirs, files in os.walk(src):
+              dirs[:] = [d for d in dirs if d not in ('__MACOSX', '.git')]
+              rel = pathlib.Path(root).relative_to(src)
+              for f in files:
+                  if f == '.DS_Store':
+                      continue
+                  s = pathlib.Path(root) / f
+                  d = pathlib.Path('.') / rel / f
+                  d.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copy2(s, d)
+                  print('placed:', d)
+          PY
+      - name: Remove zip and this workflow, commit and push
+        run: |
+          rm -f episode-store-earphone.zip .github/workflows/unzip-earphone.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git commit -m 'Add earphone check app to EPISODE STORE'
+          git push origin HEAD:main
+      - name: Trigger Pages deploy
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run pages.yml --ref main
