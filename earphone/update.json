@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "web": {
+    "versionCode": 100,
+    "versionName": "1.0.0",
+    "minAppVersionCode": 100,
+    "releaseNotes": "イヤホンチェック初版。聴感15項目評価、周波数帯テストと得意帯グラフ、帯域ごとの得意曲（YouTube埋め込み）、ロスレス再生、エージング再生、視聴記録・比較・ランキング",
+    "files": [
+      {
+        "path": "index.html",
+        "url": "https://youkona3-ux.github.io/hololive-app-store/earphone/web/100/index.html",
+        "sha256": "273ec176c9d6e98c7fd19b6adf983ce6e995abeac24f2ce7d7b8edd26dadcaf1"
+      },
+      {
+        "path": "logic.js",
+        "url": "https://youkona3-ux.github.io/hololive-app-store/earphone/web/100/logic.js",
+        "sha256": "9d792a3f734fabc043b4d0142c6988eca680674d18fce309bce9af8bacb62e68"
+      },
+      {
+        "path": "roster.js",
+        "url": "https://youkona3-ux.github.io/hololive-app-store/earphone/web/100/roster.js",
+        "sha256": "2db8738f647804fedef2074d3932302600620deac559e6321a85f2fce18133e0"
+      },
+      {
+        "path": "birthdays.js",
+        "url": "https://youkona3-ux.github.io/hololive-app-store/earphone/web/100/birthdays.js",
+        "sha256": "2e803d35118e3e57b12476bc80d3f5e70be1f72dae69b49c9b1fd309824a57b6"
+      }
+    ]
+  },
+  "apk": {
+    "versionCode": 100,
+    "versionName": "1.0.0",
+    "url": "https://youkona3-ux.github.io/hololive-app-store/earphone/apk/EARPHONE_CHECK_1.0.0.apk",
+    "sha256": "0514715b6cf9b7e8bad911ac0ac611ee65a49d49c1fd736b6b9c0501fa6337d1",
+    "releaseNotes": "イヤホンチェック初版。聴感15項目評価、周波数帯テストと得意帯グラフ、帯域ごとの得意曲（YouTube埋め込み）、ロスレス再生、エージング再生、視聴記録・比較・ランキング"
+  }
+}

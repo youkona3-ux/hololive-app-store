@@ -28,6 +28,11 @@
   if (document.getElementById("latest-version")) {
     follow("update.json", "latest-version", "info-version", "install-btn");
   }
+  // イヤホンチェック: earphone/update.json
+  if (document.getElementById("earphone-latest-version")) {
+    follow("earphone/update.json", "earphone-latest-version",
+           "earphone-info-version", "earphone-install-btn");
+  }
   // ラブライブ！info: lovelive/update.json
   if (document.getElementById("lovelive-latest-version")) {
     follow("lovelive/update.json", "lovelive-latest-version",
@@ -45,7 +50,7 @@
   var COUNTER_NS = "youkona3-ux.github.io";
   var COUNTER_API = "https://abacus.jasoncameron.dev";
   var REPO = "youkona3-ux/hololive-app-store";
-  var APPS = { holochube: "ホロちゅーぶ!!", lovelive: "ラブライブ！info" };
+  var APPS = { holochube: "ホロちゅーぶ!!", lovelive: "ラブライブ！info", earphone: "イヤホンチェック" };
 
   function fmt(n) { return Number(n).toLocaleString("ja-JP"); }
   function starsText(n) {
@@ -133,7 +138,7 @@
   function parseReview(issue) {
     if (issue.pull_request) return null;
     var body = issue.body || "";
-    var m = body.match(/<!--\s*episode-store-review\s+app=(holochube|lovelive)\s+stars=([1-5])\s*-->/);
+    var m = body.match(/<!--\s*episode-store-review\s+app=(holochube|lovelive|earphone)\s+stars=([1-5])\s*-->/);
     if (!m) return null;
     var name = "";
     var comment = body.replace(/<!--[\s\S]*?-->/g, "").split("\n").filter(function (line) {

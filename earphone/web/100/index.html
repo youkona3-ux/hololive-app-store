@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>イヤホンチェック</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#0b0e14;color:#e8ecf4;
+ font-family:"Noto Sans JP",sans-serif;overflow-x:hidden}
+body{touch-action:pan-y;padding-bottom:76px}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#101623,#0b0e14);
+ border-bottom:1px solid #1e2739;padding:14px 16px 10px;text-align:center}
+header h1{margin:0;font-size:20px;letter-spacing:.12em;
+ background:linear-gradient(90deg,#37c8f0,#7c6cf0,#f06ca8);
+ -webkit-background-clip:text;background-clip:text;color:transparent}
+#verLabel{font-size:10px;color:#7d879c}
+main{padding:14px 14px 24px;max-width:720px;margin:0 auto}
+.card{background:#121826;border:1px solid #1e2739;border-radius:16px;
+ padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:16px;color:#cfe6ff}
+.note{font-size:12.5px;color:#93a0b8;line-height:1.6}
+.warn{background:#2a1a12;border:1px solid #8a5a2b;color:#f4c98a;
+ border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6;
+ margin-bottom:12px}
+label.f{display:block;font-size:12px;color:#93a0b8;margin:10px 0 4px}
+input[type=text],input[type=number],input[type=date],textarea,select{
+ width:100%;background:#0b0e14;border:1px solid #2a3550;color:#e8ecf4;
+ border-radius:10px;padding:11px 12px;font-size:15px}
+textarea{min-height:72px;resize:vertical}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.btn{display:inline-block;background:linear-gradient(135deg,#1d9fd1,#6a5ae0);
+ color:#fff;border:none;border-radius:999px;padding:12px 20px;
+ font-size:15px;font-weight:700;cursor:pointer;margin:6px 6px 6px 0}
+.btn.sub{background:#1a2236;color:#cfe6ff;border:1px solid #2a3550}
+.btn.danger{background:#3a1620;color:#f0a0b0;border:1px solid #6a2436}
+.btn:active{opacity:.8}
+.rate-row{display:flex;align-items:center;gap:8px;padding:9px 0;
+ border-bottom:1px solid #1a2236}
+.rate-row:last-child{border-bottom:none}
+.rate-label{flex:1;min-width:0}
+.rate-label b{font-size:14.5px;display:block}
+.rate-label span{font-size:11.5px;color:#7d879c}
+.stars{display:flex;gap:2px;flex:0 0 auto}
+.star{width:38px;height:38px;border-radius:10px;border:1px solid #2a3550;
+ background:#0b0e14;color:#5a6a86;font-size:16px;font-weight:700;cursor:pointer}
+.star.on{background:linear-gradient(135deg,#1d9fd1,#6a5ae0);color:#fff;
+ border-color:transparent}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;
+ background:#0e1320;border-top:1px solid #1e2739;
+ padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;background:none;border:none;color:#7d879c;
+ padding:10px 2px 8px;font-size:11.5px;cursor:pointer}
+nav.tabs button .ic{display:block;font-size:19px;margin-bottom:2px}
+nav.tabs button.on{color:#37c8f0;font-weight:700}
+.tone-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tone{background:#0b0e14;border:1px solid #2a3550;border-radius:14px;
+ padding:14px 10px;text-align:center;cursor:pointer;color:#e8ecf4}
+.tone b{display:block;font-size:15px;margin-bottom:4px}
+.tone span{font-size:11.5px;color:#7d879c}
+.tone.playing{border-color:#37c8f0;box-shadow:0 0 0 1px #37c8f0}
+input[type=range]{width:100%;accent-color:#37c8f0;height:36px}
+.band-row{display:flex;align-items:center;gap:8px;padding:8px 0;
+ border-bottom:1px solid #1a2236}
+.band-row:last-child{border-bottom:none}
+.band-hz{width:74px;flex:0 0 auto;font-weight:700;font-size:14px}
+.band-hz span{display:block;font-size:10.5px;color:#7d879c;font-weight:400}
+.play-one{flex:0 0 auto;width:44px;height:38px;border-radius:10px;
+ border:1px solid #2a3550;background:#1a2236;color:#37c8f0;font-size:15px;
+ cursor:pointer}
+.play-one.playing{background:#37c8f0;color:#06222e}
+canvas.chart{width:100%;height:auto;display:block}
+.rec{border:1px solid #1e2739;border-radius:14px;padding:12px;
+ margin-bottom:10px;background:#0e1422}
+.rec b{font-size:15.5px}
+.chip{display:inline-block;background:#1a2236;border:1px solid #2a3550;
+ color:#cfe6ff;border-radius:999px;padding:2px 10px;font-size:11.5px;
+ margin:2px 4px 2px 0}
+.chip.hot{background:#12303e;border-color:#1d9fd1;color:#8fe0ff}
+.score{font-size:22px;font-weight:800;color:#37c8f0}
+.empty{text-align:center;color:#7d879c;padding:28px 10px;line-height:1.8}
+#popupWrap{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.65);
+ display:none;align-items:center;justify-content:center;padding:20px}
+#popup{background:#121826;border:1px solid #2a3550;border-radius:18px;
+ padding:20px;max-width:440px;width:100%;max-height:85vh;overflow:auto}
+#popup h3{margin:0 0 10px}
+.track{padding:10px;border:1px solid #1e2739;border-radius:12px;
+ margin-bottom:8px;background:#0e1422;cursor:pointer}
+.track.playing{border-color:#37c8f0}
+.track b{display:block;font-size:14px;word-break:break-all}
+.track span{font-size:11.5px;color:#7d879c}
+.time{font-variant-numeric:tabular-nums;color:#93a0b8;font-size:12.5px}
+</style>
+</head>
+<body>
+<header><h1>イヤホンチェック</h1><div id="verLabel">v1.0.0</div></header>
+<main id="main"></main>
+<nav class="tabs" id="tabs"></nav>
+<div id="popupWrap"><div id="popup"></div></div>
+<script src="roster.js"></script>
+<script src="birthdays.js"></script>
+<script src="logic.js"></script>
+<script>
+"use strict";
+var APP_NAME="イヤホンチェック",APP_VERSION_CODE=100,
+ APP_VERSION_NAME="1.0.0";
+var DEFAULT_UPDATE_MANIFEST_URL=
+ "https://youkona3-ux.github.io/hololive-app-store/earphone/update.json";
+var L=window.EarphoneLogic,D=window.EarphoneData;
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,
+ function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;",
+ "'":"&#39;"}[c];});}
+function load(key,def){try{var v=localStorage.getItem(key);
+ return v?JSON.parse(v):def;}catch(e){return def;}}
+function save(key,v){try{localStorage.setItem(key,JSON.stringify(v));}
+ catch(e){}}
+var state={tab:"check",records:L.normalizeRecords(load("recordsV1",[])),
+ draft:null,editingId:null,compareIds:[],rankKey:"overall",
+ settings:Object.assign({updateManifestUrl:""},load("settingsV1",{}))};
+function newDraft(){var d=new Date();
+ return{name:"",price:"",place:"",source:"",
+  date:d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"
+   +("0"+d.getDate()).slice(-2),memo:"",
+  ratings:L.normalizeRatings(null),bands:L.normalizeBands(null)};}
+state.draft=newDraft();
+function persistRecords(){save("recordsV1",state.records);}
+// ---------- 評価UI ----------
+function starsHtml(kind,id,value){
+ var h='<div class="stars">';
+ for(var i=1;i<=5;i++)h+='<button class="star'+(value>=i?" on":"")
+  +'" aria-label="'+i+'" onclick="setRate(\''+kind+"','"+id+"',"+i
+  +')">'+i+"</button>";
+ return h+"</div>";}
+window.setRate=function(kind,id,v){
+ var cur=state.draft[kind][id];
+ state.draft[kind][id]=(cur===v?0:v);render();};
+function bandChartHtml(bands,records){
+ return '<canvas class="chart" id="bandChart" width="680" height="300">'
+  +"</canvas>";}
+function drawBandChart(canvasId,series){
+ var cv=document.getElementById(canvasId);if(!cv)return;
+ var ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
+ var padL=36,padR=14,padT=26,padB=44;
+ var iw=W-padL-padR,ih=H-padT-padB;
+ ctx.clearRect(0,0,W,H);
+ ctx.font="20px sans-serif";
+ for(var g=0;g<=5;g++){var y=padT+ih-ih*g/5;
+  ctx.strokeStyle="#1e2739";ctx.beginPath();
+  ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();
+  ctx.fillStyle="#7d879c";ctx.fillText(String(g),8,y+7);}
+ // 帯域グループ背景
+ var groups=[["low","低域"],["mid","中域"],["high","高域"]];
+ var colors=["#37c8f0","#f06ca8","#f4c95d","#7ce08a"];
+ D.BANDS.forEach(function(b,i){
+  var x=padL+iw*(i+0.5)/D.BANDS.length;
+  ctx.fillStyle="#93a0b8";ctx.save();
+  ctx.translate(x,H-6);ctx.rotate(-0.6);ctx.textAlign="right";
+  ctx.fillText(b.label,0,0);ctx.restore();});
+ series.forEach(function(s,si){
+  ctx.strokeStyle=colors[si%colors.length];ctx.lineWidth=3;
+  ctx.fillStyle=colors[si%colors.length];
+  ctx.beginPath();var started=false;
+  D.BANDS.forEach(function(b,i){
+   var v=s.bands[String(b.hz)]||0;
+   if(!v){started=false;return;}
+   var x=padL+iw*(i+0.5)/D.BANDS.length;
+   var y=padT+ih-ih*v/5;
+   if(!started){ctx.moveTo(x,y);started=true;}else ctx.lineTo(x,y);
+   ctx.fillRect(x-4,y-4,8,8);});
+  ctx.stroke();
+  ctx.fillText(s.name.slice(0,18),padL+si*170,20);});
+}
+function profileHtml(bands){
+ var p=L.bandProfile(bands);
+ if(!p.rated)return '<div class="note">帯域テスト未評価</div>';
+ var h='<div><span class="chip hot">得意帯: '+esc(p.tendency)+"</span>"
+  +'<span class="chip">低域 '+p.low+"</span>"
+  +'<span class="chip">中域 '+p.mid+"</span>"
+  +'<span class="chip">高域 '+p.high+"</span>";
+ if(p.strongest)h+='<span class="chip">最も強い: '
+  +esc(p.strongest.label)+" ("+p.strongest.value+")</span>";
+ if(p.weakest)h+='<span class="chip">最も弱い: '
+  +esc(p.weakest.label)+" ("+p.weakest.value+")</span>";
+ return h+"</div>";}
+
+// ---------- チェック画面 ----------
+function checkHtml(){
+ var d=state.draft;
+ var h='<div class="card"><h2>'
+  +(state.editingId?"記録を編集":"視聴チェック")+"</h2>"
+  +'<label class="f">イヤホン名 *</label>'
+  +'<input type="text" id="f_name" value="'+esc(d.name)
+  +'" placeholder="例: メーカー 型番" oninput="draftField(\'name\',this.value)">'
+  +'<div class="row"><div><label class="f">価格（円）</label>'
+  +'<input type="number" inputmode="numeric" value="'+esc(d.price)
+  +'" oninput="draftField(\'price\',this.value)"></div>'
+  +'<div><label class="f">試聴日</label>'
+  +'<input type="date" value="'+esc(d.date)
+  +'" onchange="draftField(\'date\',this.value)"></div></div>'
+  +'<div class="row"><div><label class="f">試聴場所</label>'
+  +'<input type="text" value="'+esc(d.place)
+  +'" placeholder="店名等" oninput="draftField(\'place\',this.value)"></div>'
+  +'<div><label class="f">再生環境</label>'
+  +'<input type="text" value="'+esc(d.source)
+  +'" placeholder="DAP/DAC・曲等" oninput="draftField(\'source\',this.value)"></div></div>'
+  +"</div>";
+ h+='<div class="card"><h2>聴感チェック（5段階）</h2>'
+  +'<div class="note">数字をタップで評価、同じ数字再タップで未評価に戻ります。</div>';
+ D.RATING_ITEMS.forEach(function(it){
+  h+='<div class="rate-row"><div class="rate-label"><b>'
+   +esc(it.label)+"</b><span>"+esc(it.hint)+"</span></div>"
+   +starsHtml("ratings",it.id,d.ratings[it.id])+"</div>";});
+ h+='<div class="note" style="margin-top:8px">平均（総合除く）: '
+  +'<span class="score">'+L.averageScore(d.ratings)+"</span></div></div>";
+ h+='<div class="card"><h2>周波数帯テスト</h2>'
+  +'<div class="warn">音量注意: テストトーンは小さい音量から。'
+  +"特に低域・高域は聞こえにくくても音量を上げ過ぎないでください。</div>"
+  +'<button class="btn" onclick="playBandSeq()">▶ 順に再生（20Hz→16kHz）</button>'
+  +'<button class="btn sub" onclick="stopTone()">■ 停止</button>'
+  +'<label class="f">音量 <span id="volLabel"></span></label>'
+  +'<input type="range" id="vol" min="0" max="100" value="'
+  +Math.round(toneVolume*100)+'" oninput="setVolume(this.value)">'
+  +'<div class="note">各帯域の聞こえ方・強さを5段階で評価してください'
+  +"（5=よく聞こえる／強い、1=ほぼ聞こえない）。</div>";
+ D.BANDS.forEach(function(b){
+  h+='<div class="band-row"><div class="band-hz">'+esc(b.label)
+   +"<span>"+(b.group==="low"?"低域":b.group==="mid"?"中域":"高域")
+   +'</span></div><button class="play-one" data-hz="'+b.hz
+   +'" onclick="playBand('+b.hz+')">▶</button>'
+   +starsHtml("bands",String(b.hz),d.bands[String(b.hz)])+"</div>";});
+ h+=profileHtml(d.bands)+bandChartHtml(d.bands)+"</div>";
+ h+='<div class="card"><h2>メモ</h2>'
+  +'<textarea placeholder="気づいたこと、基準曲での印象等" '
+  +'oninput="draftField(\'memo\',this.value)">'+esc(d.memo)+"</textarea>"
+  +'<button class="btn" onclick="saveRecord()">'
+  +(state.editingId?"更新する":"記録を保存")+"</button>"
+  +(state.editingId
+   ?'<button class="btn sub" onclick="cancelEdit()">キャンセル</button>'
+   :'<button class="btn sub" onclick="clearDraft()">クリア</button>')
+  +"</div>";
+ return h;}
+window.draftField=function(k,v){state.draft[k]=v;};
+window.clearDraft=function(){state.draft=newDraft();render();};
+window.cancelEdit=function(){state.editingId=null;
+ state.draft=newDraft();render();};
+window.saveRecord=function(){
+ var d=state.draft;
+ if(!String(d.name||"").trim()){alert("イヤホン名を入力してください");return;}
+ var now=Date.now();
+ var rec=L.normalizeRecord({id:state.editingId||("r"+now),
+  name:d.name,price:d.price,place:d.place,date:d.date,
+  source:d.source,memo:d.memo,ratings:d.ratings,bands:d.bands,
+  createdAt:now,updatedAt:now});
+ if(state.editingId){
+  var old=state.records.filter(function(r){
+   return r.id===state.editingId;})[0];
+  if(old)rec.createdAt=old.createdAt;
+  state.records=state.records.map(function(r){
+   return r.id===state.editingId?rec:r;});
+ }else state.records.unshift(rec);
+ persistRecords();state.editingId=null;state.draft=newDraft();
+ state.tab="records";render();};
+
+// ---------- テスト音源 ----------
+var audioCtx=null,toneNodes=[],toneVolume=0.15,seqTimer=null,
+ playingHz=null;
+function ensureCtx(){
+ if(!audioCtx)audioCtx=new (window.AudioContext
+  ||window.webkitAudioContext)();
+ if(audioCtx.state==="suspended")audioCtx.resume();
+ return audioCtx;}
+window.setVolume=function(v){toneVolume=v/100;
+ var el=document.getElementById("volLabel");
+ if(el)el.textContent=v+"%";
+ toneNodes.forEach(function(n){if(n.gain)
+  n.gain.gain.setTargetAtTime(toneVolume,audioCtx.currentTime,0.02);});};
+function stopNodes(){toneNodes.forEach(function(n){
+ try{if(n.src)n.src.stop();}catch(e){}
+ try{if(n.src)n.src.disconnect();}catch(e){}
+ try{if(n.gain)n.gain.disconnect();}catch(e){}});
+ toneNodes=[];playingHz=null;
+ document.querySelectorAll(".playing").forEach(function(el){
+  el.classList.remove("playing");});}
+window.stopTone=function(){if(seqTimer){clearTimeout(seqTimer);
+ seqTimer=null;}stopNodes();};
+function playTone(freq,opts){
+ opts=opts||{};stopNodes();
+ var ctx=ensureCtx();
+ var osc=ctx.createOscillator(),gain=ctx.createGain();
+ osc.type="sine";osc.frequency.value=freq;
+ gain.gain.setValueAtTime(0,ctx.currentTime);
+ gain.gain.linearRampToValueAtTime(toneVolume,ctx.currentTime+0.05);
+ var out=gain;
+ if(opts.pan!=null&&ctx.createStereoPanner){
+  var pan=ctx.createStereoPanner();pan.pan.value=opts.pan;
+  gain.connect(pan);out=pan;}
+ if(opts.phaseInvert){var inv=ctx.createGain();inv.gain.value=-1;
+  // 右ch反転は2ch構成で別途処理（playPhase）
+  gain.connect(inv);out=inv;}
+ osc.connect(gain);out.connect(ctx.destination);
+ osc.start();
+ toneNodes.push({src:osc,gain:gain});
+ playingHz=freq;
+ if(opts.duration)setTimeout(function(){
+  if(playingHz===freq)stopNodes();},opts.duration*1000);
+ return osc;}
+window.playBand=function(hz){
+ if(playingHz===hz){stopTone();return;}
+ playTone(hz,{duration:3});
+ document.querySelectorAll('[data-hz="'+hz+'"]').forEach(
+  function(el){el.classList.add("playing");});};
+window.playBandSeq=function(){
+ stopTone();var i=0;
+ function step(){
+  if(i>=D.BANDS.length){stopNodes();return;}
+  var b=D.BANDS[i++];
+  playTone(b.hz,{});
+  document.querySelectorAll('[data-hz="'+b.hz+'"]').forEach(
+   function(el){el.classList.add("playing");});
+  seqTimer=setTimeout(step,2500);}
+ step();};
+function playSweep(){
+ stopNodes();var ctx=ensureCtx();
+ var osc=ctx.createOscillator(),gain=ctx.createGain();
+ gain.gain.value=toneVolume;
+ osc.frequency.setValueAtTime(20,ctx.currentTime);
+ osc.frequency.exponentialRampToValueAtTime(20000,
+  ctx.currentTime+15);
+ osc.connect(gain);gain.connect(ctx.destination);
+ osc.start();osc.stop(ctx.currentTime+15);
+ toneNodes.push({src:osc,gain:gain});playingHz="sweep";}
+function playPink(){
+ stopNodes();var ctx=ensureCtx();
+ var len=ctx.sampleRate*4,buf=ctx.createBuffer(1,len,ctx.sampleRate);
+ var data=buf.getChannelData(0),b0=0,b1=0,b2=0;
+ for(var i=0;i<len;i++){var w=Math.random()*2-1;
+  b0=0.997*b0+0.029591*w;b1=0.985*b1+0.032534*w;
+  b2=0.95*b2+0.048056*w;
+  data[i]=(b0+b1+b2+w*0.05)*0.7;}
+ var src=ctx.createBufferSource();src.buffer=buf;src.loop=true;
+ var gain=ctx.createGain();gain.gain.value=toneVolume;
+ src.connect(gain);gain.connect(ctx.destination);src.start();
+ toneNodes.push({src:src,gain:gain});playingHz="pink";}
+function playPhase(invert){
+ stopNodes();var ctx=ensureCtx();
+ var merger=ctx.createChannelMerger(2),gain=ctx.createGain();
+ gain.gain.value=toneVolume;
+ [0,1].forEach(function(ch){
+  var osc=ctx.createOscillator();osc.frequency.value=440;
+  var g=ctx.createGain();
+  g.gain.value=(invert&&ch===1)?-1:1;
+  osc.connect(g);g.connect(merger,0,ch);osc.start();
+  toneNodes.push({src:osc,gain:null});});
+ merger.connect(gain);gain.connect(ctx.destination);
+ toneNodes.push({src:null,gain:gain});playingHz="phase";}
+var singleFreq=1000;
+window.setSingleFreq=function(v){singleFreq=Number(v);
+ var el=document.getElementById("freqLabel");
+ if(el)el.textContent=singleFreq>=1000
+  ?(singleFreq/1000)+"kHz":singleFreq+"Hz";
+ if(playingHz==="single")playTone(singleFreq,{}),
+  playingHz="single";};
+function toneHtml(){
+ var h='<div class="card"><h2>テスト音源</h2>'
+  +'<div class="warn">音量注意: 小さい音量から始めてください。'
+  +"高域・低域のトーンは聞こえにくくても大音量にしないでください。</div>"
+  +'<label class="f">音量</label>'
+  +'<input type="range" min="0" max="100" value="'
+  +Math.round(toneVolume*100)+'" oninput="setVolume(this.value)">'
+  +'<button class="btn danger" onclick="stopTone()">■ 停止</button>'
+  +'<div class="tone-grid" style="margin-top:10px">'
+  +'<button class="tone" onclick="playSweep()"><b>周波数スイープ</b>'
+  +"<span>20Hz→20kHz / 15秒</span></button>"
+  +'<button class="tone" onclick="playPink()"><b>ピンクノイズ</b>'
+  +"<span>左右バランス・遮音確認</span></button>"
+  +'<button class="tone" onclick="playTone(440,{pan:-1,duration:3})">'
+  +"<b>左チャンネル</b><span>440Hz 左のみ</span></button>"
+  +'<button class="tone" onclick="playTone(440,{pan:1,duration:3})">'
+  +"<b>右チャンネル</b><span>440Hz 右のみ</span></button>"
+  +'<button class="tone" onclick="playPhase(false)"><b>位相 同相</b>'
+  +"<span>440Hz 中央に定位</span></button>"
+  +'<button class="tone" onclick="playPhase(true)"><b>位相 逆相</b>'
+  +"<span>440Hz 定位が曖昧に</span></button>"
+  +"</div></div>";
+ h+='<div class="card"><h2>単一周波数</h2>'
+  +'<div style="text-align:center;font-size:26px;font-weight:800" '
+  +'id="freqLabel">1kHz</div>'
+  +'<input type="range" min="0" max="1000" value="'
+  +Math.round(Math.log(1000/20)/Math.log(20000/20)*1000)
+  +'" oninput="setSingleFreq(Math.round(20*Math.pow(1000,this.value/1000)))">'
+  +'<div class="note">20Hz〜20kHz（対数）</div><div>';
+ [20,50,100,250,500,1000,2000,4000,8000,12000,16000,20000]
+ .forEach(function(f){
+  h+='<button class="btn sub" onclick="setSingleFreq('+f
+   +');playTone('+f+',{});playingHz=\'single\'">'
+   +(f>=1000?(f/1000)+"k":f)+"</button>";});
+ h+='</div><button class="btn" onclick="playTone(singleFreq,{});'
+  +'playingHz=\'single\'">▶ 再生</button>'
+  +'<button class="btn sub" onclick="stopTone()">■ 停止</button></div>';
+ h+='<div class="card"><h2>周波数帯テスト</h2>'
+  +'<div class="note">チェック画面でも評価できます。ここでは再生のみ。</div>'
+  +'<button class="btn" onclick="playBandSeq()">▶ 順に再生</button>';
+ D.BANDS.forEach(function(b){
+  h+='<div class="band-row"><div class="band-hz">'+esc(b.label)
+   +'</div><button class="play-one" data-hz="'+b.hz
+   +'" onclick="playBand('+b.hz+')">▶</button></div>';});
+ return h+"</div>";}
+window.playSweep=playSweep;window.playPink=playPink;
+window.playPhase=playPhase;window.playTone=playTone;
+
+// ---------- 帯域ごとの得意曲（YouTube埋め込み） ----------
+var songBandId="sub",songIndex=0;
+window.selectSongBand=function(id){songBandId=id;songIndex=0;render();};
+window.selectSong=function(i){songIndex=i;render();};
+function songsHtml(){
+ var band=D.BAND_SONGS.filter(function(b){
+  return b.id===songBandId;})[0]||D.BAND_SONGS[0];
+ var song=band.songs[songIndex]||band.songs[0];
+ var h='<div class="card"><h2>帯域ごとの得意曲</h2>'
+  +'<div class="note">各帯域の特徴が分かりやすい公式チャンネルの曲です'
+  +"（聴きどころは目安）。再生はYouTube埋め込みです。</div><div>";
+ D.BAND_SONGS.forEach(function(b){
+  h+='<button class="btn '+(b.id===band.id?"":"sub")
+   +'" onclick="selectSongBand(\''+b.id+"')\">"+esc(b.label)
+   +"</button>";});
+ h+="</div>"
+  +'<div style="margin:8px 0"><span class="chip hot">'
+  +esc(band.label)+" "+esc(band.range)+"</span>"
+  +'<span class="chip">聴きどころ: '+esc(band.point)+"</span></div>"
+  +'<div style="position:relative;padding-top:56.25%;'
+  +'background:#000;border-radius:12px;overflow:hidden">'
+  +'<iframe src="https://www.youtube.com/embed/'+song.videoId
+  +'?rel=0" title="'+esc(song.title)+'" '
+  +'style="position:absolute;inset:0;width:100%;height:100%;border:0" '
+  +'allow="accelerometer; autoplay; encrypted-media; picture-in-picture" '
+  +'allowfullscreen referrerpolicy="strict-origin-when-cross-origin">'
+  +"</iframe></div>"
+  +'<div style="margin-top:10px"><b>'+esc(song.title)+"</b> / "
+  +esc(song.artist)+'<div class="note">公式チャンネル: '
+  +esc(song.channel)+"</div></div><div>";
+ band.songs.forEach(function(s,i){
+  h+='<button class="btn '+(i===songIndex?"":"sub")
+   +'" onclick="selectSong('+i+')">'+esc(s.title)+"</button>";});
+ return h+"</div></div>";}
+
+// ---------- ロスレス再生 ----------
+var tracks=[],trackIndex=-1,audioEl=null;
+function ensureAudio(){
+ if(!audioEl){audioEl=new Audio();
+  audioEl.addEventListener("timeupdate",updateSeek);
+  audioEl.addEventListener("loadedmetadata",updateSeek);
+  audioEl.addEventListener("ended",function(){nextTrack(1);});}
+ return audioEl;}
+window.onFiles=function(input){
+ var files=Array.prototype.slice.call(input.files||[]);
+ files.forEach(function(f){
+  var t={file:f,name:f.name,url:URL.createObjectURL(f),info:null};
+  tracks.push(t);
+  f.slice(0,65536).arrayBuffer().then(function(buf){
+   t.info=L.parseAudioHeader(new Uint8Array(buf));
+   if(state.tab==="lossless")render();}).catch(function(){});});
+ if(trackIndex<0&&tracks.length)loadTrack(0,false);
+ render();};
+function loadTrack(i,play){
+ if(i<0||i>=tracks.length)return;
+ trackIndex=i;var a=ensureAudio();
+ a.src=tracks[i].url;
+ if(play)a.play();
+ if(state.tab==="lossless")render();}
+window.playTrack=function(i){loadTrack(i,true);};
+window.togglePlay=function(){var a=ensureAudio();
+ if(trackIndex<0&&tracks.length){loadTrack(0,true);return;}
+ if(a.paused)a.play();else a.pause();
+ setTimeout(render,100);};
+window.stopTrack=function(){var a=ensureAudio();
+ a.pause();a.currentTime=0;render();};
+window.nextTrack=function(d){
+ if(!tracks.length)return;
+ loadTrack((trackIndex+d+tracks.length)%tracks.length,true);};
+window.seekTrack=function(v){var a=ensureAudio();
+ if(a.duration)a.currentTime=a.duration*v/1000;};
+function fmtTime(s){if(!isFinite(s))return"--:--";
+ s=Math.floor(s);return Math.floor(s/60)+":"
+  +("0"+(s%60)).slice(-2);}
+function updateSeek(){
+ var bar=document.getElementById("seekBar"),
+  lab=document.getElementById("timeLabel");
+ if(!bar||!audioEl)return;
+ if(audioEl.duration)bar.value=
+  Math.round(audioEl.currentTime/audioEl.duration*1000);
+ if(lab)lab.textContent=fmtTime(audioEl.currentTime)+" / "
+  +fmtTime(audioEl.duration);}
+function losslessHtml(){
+ var cur=tracks[trackIndex];
+ var h='<div class="card"><h2>ロスレス再生（基準曲）</h2>'
+  +'<div class="note">端末内のFLAC / WAV等のファイルを選択して再生できます'
+  +"（複数選択可）。視聴チェックの基準曲としてどうぞ。"
+  +"ファイルは端末外に送信されません。次回起動時は再選択が必要です。</div>"
+  +'<label class="btn" style="display:inline-block">ファイルを選択'
+  +'<input type="file" multiple accept="audio/*,.flac,.wav,.aif,.aiff,.m4a" '
+  +'style="display:none" onchange="onFiles(this)"></label>';
+ if(cur){
+  h+='<div style="margin-top:10px"><b>'+esc(cur.name)+"</b>"
+   +(cur.info?'<div><span class="chip hot">'
+     +esc(L.formatAudioInfo(cur.info))+"</span></div>"
+     :'<div class="note">形式情報: 未取得</div>')
+   +'<input type="range" id="seekBar" min="0" max="1000" value="0" '
+   +'oninput="seekTrack(this.value)">'
+   +'<div class="time" id="timeLabel">--:-- / --:--</div>'
+   +'<button class="btn sub" onclick="nextTrack(-1)">⏮ 前へ</button>'
+   +'<button class="btn" onclick="togglePlay()">'
+   +(audioEl&&!audioEl.paused?"⏸ 一時停止":"▶ 再生")+"</button>"
+   +'<button class="btn sub" onclick="stopTrack()">■ 停止</button>'
+   +'<button class="btn sub" onclick="nextTrack(1)">次へ ⏭</button>'
+   +"</div>";}
+ h+="</div>";
+ if(tracks.length){
+  h+='<div class="card"><h2>プレイリスト（'+tracks.length+"曲）</h2>";
+  tracks.forEach(function(t,i){
+   h+='<div class="track'+(i===trackIndex?" playing":"")
+    +'" onclick="playTrack('+i+')"><b>'+esc(t.name)+"</b><span>"
+    +(t.info?esc(L.formatAudioInfo(t.info)):"形式情報: 未取得")
+    +"</span></div>";});
+  h+="</div>";}
+ return h;}
+
+// ---------- エージング（バーンイン） ----------
+var burn={playing:false,mode:"pink",minutes:60,endsAt:0,timer:null,
+ tick:null};
+window.setBurnMode=function(m){burn.mode=m;render();};
+window.setBurnMinutes=function(v){burn.minutes=Number(v);render();};
+function burnStart(){
+ stopTone();ensureCtx();
+ if(burn.mode==="pink")playPink();
+ else if(burn.mode==="sweep"){
+  // スイープを繰り返す
+  (function loop(){if(!burn.playing)return;playSweep();
+   burn.timer=setTimeout(loop,15500);})();}
+ else{ // ミックス: ピンクノイズ＋低域スイープ交互は簡易にピンク
+  playPink();}
+ burn.playing=true;
+ burn.endsAt=Date.now()+burn.minutes*60000;
+ clearInterval(burn.tick);
+ burn.tick=setInterval(function(){
+  var el=document.getElementById("burnRemain");
+  var remain=Math.max(0,burn.endsAt-Date.now());
+  if(el)el.textContent="残り "+fmtTime(remain/1000);
+  if(remain<=0)burnStop(true);},500);
+ render();}
+function burnStop(done){
+ burn.playing=false;clearInterval(burn.tick);
+ if(burn.timer)clearTimeout(burn.timer);
+ stopTone();
+ if(done)alert("エージング再生が終了しました");
+ render();}
+window.burnStart=burnStart;window.burnStop=function(){burnStop(false);};
+function burnHtml(){
+ var h='<div class="card"><h2>エージング（バーンイン）</h2>'
+  +'<div class="note">エージングで音が変わるかどうかは諸説あり、'
+  +"効果を断定できるものではありません。試す場合は自己判断で、"
+  +"無理のない範囲でどうぞ。</div>"
+  +'<div class="warn">音量注意: 普段聴く音量以下（目安は通常の'
+  +"7〜8割以下）で再生し、大音量での長時間再生は避けてください。"
+  +"装着したまま寝ないでください。</div>"
+  +'<label class="f">再生音</label><div>';
+ [["pink","ピンクノイズ"],["sweep","スイープ繰返し"],
+  ["mix","ピンクノイズ（推奨）"]].forEach(function(m){
+  h+='<button class="btn '+(burn.mode===m[0]?"":"sub")
+   +'" onclick="setBurnMode(\''+m[0]+"')\">"+m[1]+"</button>";});
+ h+='</div><label class="f">タイマー</label><div>';
+ [10,30,60,120,240,480].forEach(function(m){
+  h+='<button class="btn '+(burn.minutes===m?"":"sub")
+   +'" onclick="setBurnMinutes('+m+')">'
+   +(m>=60?(m/60)+"時間":m+"分")+"</button>";});
+ h+='</div><label class="f">音量</label>'
+  +'<input type="range" min="0" max="100" value="'
+  +Math.round(toneVolume*100)+'" oninput="setVolume(this.value)">';
+ if(burn.playing)
+  h+='<div class="score" id="burnRemain">残り --:--</div>'
+   +'<button class="btn danger" onclick="burnStop()">■ 停止</button>';
+ else
+  h+='<button class="btn" onclick="burnStart()">▶ エージング開始</button>';
+ h+='<div class="note">アプリを閉じると再生は止まります。'
+  +"画面を消したままの長時間再生は端末・ブラウザの仕様で"
+  +"止まる場合があります。</div></div>";
+ h+='<div class="card"><h2>参考動画（YouTube）</h2>'
+  +'<div style="position:relative;padding-top:56.25%;background:#000;'
+  +'border-radius:12px;overflow:hidden">'
+  +'<iframe src="https://www.youtube.com/embed/d3qYGhdhrJk?rel=0" '
+  +'title="エージング音" style="position:absolute;inset:0;width:100%;'
+  +'height:100%;border:0" allow="accelerometer; autoplay; '
+  +'encrypted-media; picture-in-picture" allowfullscreen '
+  +'referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'
+  +'<div style="margin-top:10px"><b>【エージング音】ヘッドホン音質改善音'
+  +' v.3 (2026) | Ultimate Headphone Burn-in</b>'
+  +'<div class="note">音と科学 エージング音Ch</div></div></div>';
+ return h;}
+
+// ---------- 記録・比較 ----------
+window.toggleCompare=function(id){
+ var i=state.compareIds.indexOf(id);
+ if(i>=0)state.compareIds.splice(i,1);
+ else{if(state.compareIds.length>=4){
+   alert("比較は最大4件までです");return;}
+  state.compareIds.push(id);}
+ render();};
+window.editRecord=function(id){
+ var r=state.records.filter(function(x){return x.id===id;})[0];
+ if(!r)return;
+ state.editingId=id;
+ state.draft={name:r.name,price:r.price||"",place:r.place,
+  date:r.date,source:r.source,memo:r.memo,
+  ratings:Object.assign({},r.ratings),
+  bands:Object.assign({},r.bands)};
+ state.tab="check";render();window.scrollTo(0,0);};
+window.deleteRecord=function(id){
+ if(!confirm("この記録を削除しますか？"))return;
+ state.records=state.records.filter(function(r){return r.id!==id;});
+ state.compareIds=state.compareIds.filter(function(x){return x!==id;});
+ persistRecords();render();};
+window.setRankKey=function(k){state.rankKey=k;render();};
+function drawRadar(series){
+ var cv=document.getElementById("radarChart");if(!cv)return;
+ var ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
+ var cx=W/2,cy=H/2,R=Math.min(W,H)/2-70;
+ var items=D.RATING_ITEMS,colors=["#37c8f0","#f06ca8","#f4c95d",
+  "#7ce08a"];
+ ctx.clearRect(0,0,W,H);ctx.font="19px sans-serif";
+ for(var g=1;g<=5;g++){ctx.strokeStyle="#1e2739";ctx.beginPath();
+  items.forEach(function(it,i){
+   var a=-Math.PI/2+i*2*Math.PI/items.length;
+   var x=cx+Math.cos(a)*R*g/5,y=cy+Math.sin(a)*R*g/5;
+   if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});
+  ctx.closePath();ctx.stroke();}
+ items.forEach(function(it,i){
+  var a=-Math.PI/2+i*2*Math.PI/items.length;
+  ctx.fillStyle="#93a0b8";ctx.textAlign="center";
+  ctx.fillText(it.label.replace("（ボーカル）","")
+   .replace("聴き取り","").replace("（少なさ）",""),
+   cx+Math.cos(a)*(R+34),cy+Math.sin(a)*(R+34)+6);});
+ series.forEach(function(s,si){
+  ctx.strokeStyle=colors[si%4];ctx.lineWidth=3;
+  ctx.fillStyle=colors[si%4]+"33";ctx.beginPath();
+  items.forEach(function(it,i){
+   var a=-Math.PI/2+i*2*Math.PI/items.length;
+   var v=s.ratings[it.id]||0;
+   var x=cx+Math.cos(a)*R*v/5,y=cy+Math.sin(a)*R*v/5;
+   if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});
+  ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle=colors[si%4];ctx.textAlign="left";
+  ctx.fillText(s.name.slice(0,16),10,24+si*24);});}
+function recordsHtml(){
+ if(!state.records.length)
+  return '<div class="card"><div class="empty">記録はまだありません<br>'
+   +"「チェック」タブで視聴評価を保存してください</div></div>";
+ var h='<div class="card"><h2>ランキング</h2><div>';
+ [["overall","総合"],["average","平均"],["femaleVocal","女性ボーカル"],
+  ["resolution","解像度"],["bassAmount","低域量感"]]
+ .forEach(function(k){
+  h+='<button class="btn '+(state.rankKey===k[0]?"":"sub")
+   +'" onclick="setRankKey(\''+k[0]+"')\">"+k[1]+"</button>";});
+ h+="</div>";
+ L.rankRecords(state.records,state.rankKey).forEach(function(r,i){
+  var v=state.rankKey==="average"?L.averageScore(r.ratings)
+   :r.ratings[state.rankKey];
+  h+='<div class="rec"><b>'+(i+1)+". "+esc(r.name)+'</b> '
+   +'<span class="score">'+v+"</span>"
+   +'<div class="note">'+esc(L.formatPrice(r.price))
+   +(r.place?" / "+esc(r.place):"")+(r.date?" / "+esc(r.date):"")
+   +"</div>"+profileHtml(r.bands)+"</div>";});
+ h+="</div>";
+ var cmp=state.compareIds.map(function(id){
+  return state.records.filter(function(r){return r.id===id;})[0];
+ }).filter(Boolean);
+ if(cmp.length){
+  h+='<div class="card"><h2>比較（'+cmp.length+"件）</h2>"
+   +'<canvas class="chart" id="radarChart" width="680" height="680">'
+   +"</canvas>"+bandChartHtml(null)
+   +'<div class="note">上: 聴感レーダー / 下: 周波数帯グラフ</div></div>';}
+ h+='<div class="card"><h2>視聴記録（'+state.records.length+"件）</h2>";
+ state.records.forEach(function(r){
+  h+='<div class="rec"><b>'+esc(r.name)+'</b> '
+   +'<span class="score">'+(r.ratings.overall||"-")+"</span>"
+   +'<div class="note">'+esc(L.formatPrice(r.price))
+   +(r.place?" / "+esc(r.place):"")+(r.date?" / "+esc(r.date):"")
+   +(r.source?" / "+esc(r.source):"")+"</div>"
+   +profileHtml(r.bands)
+   +(r.memo?'<div class="note">'+esc(r.memo)+"</div>":"")
+   +'<button class="btn sub" onclick="toggleCompare(\''+r.id+'\')">'
+   +(state.compareIds.indexOf(r.id)>=0?"比較から外す":"比較に追加")
+   +'</button><button class="btn sub" onclick="editRecord(\''
+   +r.id+'\')">編集</button>'
+   +'<button class="btn danger" onclick="deleteRecord(\''+r.id
+   +'\')">削除</button></div>';});
+ h+="</div>";
+ setTimeout(function(){
+  if(cmp.length){drawRadar(cmp);
+   drawBandChart("bandChart",cmp);}},0);
+ return h;}
+
+// ---------- 設定・OTA ----------
+function httpGet(url){return new Promise(function(resolve){
+ var done=false;
+ function finish(status,text){if(done)return;done=true;
+  resolve({status:status,text:text});}
+ setTimeout(function(){finish(0,"timeout");},35000);
+ if(window.AndroidHttp){var id="h"+(++httpSeq);
+  httpCbs[id]=function(s,t){finish(s,t);};
+  try{AndroidHttp.request(id,"GET",url,"{}","");}
+  catch(e){finish(0,String(e));}
+ }else{fetch(url).then(function(r){return r.text().then(
+   function(t){finish(r.status,t);});})
+  .catch(function(e){finish(0,String(e));});}});}
+var httpSeq=0,httpCbs={},httpChunks={};
+window.__httpCb=function(id,status,b64){
+ var cb=httpCbs[id];delete httpCbs[id];if(!cb)return;
+ var text="";try{text=decodeURIComponent(escape(atob(b64)));}
+ catch(e){try{text=atob(b64);}catch(e2){}}
+ cb(status,text);};
+window.__httpChunk=function(id,status,idx,total,chunk){
+ var rec=httpChunks[id]||(httpChunks[id]={parts:[],got:0});
+ if(rec.parts[idx]==null){rec.parts[idx]=chunk;rec.got++;}
+ if(rec.got>=total){delete httpChunks[id];
+  window.__httpCb(id,status,rec.parts.join(""));}};
+function openUrl(url){
+ if(window.AndroidShare&&AndroidShare.openUrl(url))return;
+ window.open(url,"_blank");}
+var updateInfo={appVersionCode:APP_VERSION_CODE,
+ appVersionName:APP_VERSION_NAME,webVersionCode:0,webVersionName:""};
+try{if(window.AndroidUpdate&&AndroidUpdate.getInfo)
+ updateInfo=Object.assign(updateInfo,
+  JSON.parse(AndroidUpdate.getInfo()));}catch(e){}
+function setUpdateStatus(msg){
+ try{localStorage.setItem("updateStatusV1",msg);}catch(e){}
+ var el=document.getElementById("updateStatus");
+ if(el)el.textContent=msg;}
+function sha256Hex(text){
+ if(!(window.crypto&&crypto.subtle))return Promise.resolve("");
+ return crypto.subtle.digest("SHA-256",
+  new TextEncoder().encode(text)).then(function(buf){
+   return Array.from(new Uint8Array(buf)).map(function(b){
+    return("0"+b.toString(16)).slice(-2);}).join("");});}
+var dlSending=false;
+function loadDl(){try{return L.normalizeDownloadCountRecord(
+ JSON.parse(localStorage.getItem("downloadCountV1")||"null"));}
+ catch(e){return L.normalizeDownloadCountRecord(null);}}
+function flushDl(){
+ if(dlSending)return Promise.resolve(false);
+ var rec=loadDl();if(!rec.pending.length)return Promise.resolve(true);
+ dlSending=true;var code=rec.pending[0];
+ return httpGet(L.downloadCounterUrl()).then(function(r){
+  dlSending=false;
+  if(r.status===200){save("downloadCountV1",
+   L.completeDownloadCount(loadDl(),code));return flushDl();}
+  return false;}).catch(function(){dlSending=false;return false;});}
+function queueDl(code){
+ if(!(window.AndroidUpdate&&window.AndroidUpdate.applyWebUpdate))
+  return Promise.resolve(false);
+ save("downloadCountV1",L.enqueueDownloadCount(loadDl(),code).record);
+ return flushDl();}
+var updateChecking=false,lastUpdateCheckAt=0;
+function bust(url){return url+(url.indexOf("?")>=0?"&":"?")
+ +"t="+Date.now();}
+window.checkUpdate=function(manual){
+ flushDl();if(updateChecking)return;
+ var url=state.settings.updateManifestUrl
+  ||DEFAULT_UPDATE_MANIFEST_URL;
+ if(!L.isHttpsUrl(url)){setUpdateStatus("URLはhttpsのみ有効です。");
+  return;}
+ updateChecking=true;lastUpdateCheckAt=Date.now();
+ httpGet(bust(url)).then(function(r){
+  if(r.status!==200){updateChecking=false;
+   setUpdateStatus("更新確認に失敗（HTTP "+r.status+"）");return;}
+  var raw;try{raw=JSON.parse(r.text);}catch(e){
+   updateChecking=false;setUpdateStatus("マニフェストが不正です。");
+   return;}
+  var v=L.validateUpdateManifest(raw);
+  if(!v.ok){updateChecking=false;
+   setUpdateStatus("マニフェスト検証エラー: "+v.errors.join(" / "));
+   return;}
+  var d=L.decideUpdate(v.manifest,updateInfo);
+  if(d.webUpdate)applyWebUpdate(d.webUpdate);
+  else{updateChecking=false;setUpdateStatus("最新版です。");}
+  if(d.apkUpdate)showApkNotice(d.apkUpdate);});};
+function applyWebUpdate(web){
+ var files={};
+ setUpdateStatus("Web更新 v"+web.versionName+" を取得中…");
+ Promise.all(web.files.map(function(f){
+  return httpGet(bust(f.url)).then(function(r){
+   if(r.status!==200)throw new Error(f.path+" HTTP "+r.status);
+   return sha256Hex(r.text).then(function(hex){
+    if(hex&&hex!==f.sha256)throw new Error(f.path+" ハッシュ不一致");
+    files[f.path]=r.text;});});}))
+ .then(function(){updateChecking=false;
+  if(window.AndroidUpdate&&AndroidUpdate.applyWebUpdate){
+   var res=AndroidUpdate.applyWebUpdate(
+    JSON.stringify(web),JSON.stringify(files));
+   if(res==="ok"){
+    setUpdateStatus("Web更新を適用しました。再読み込みします。");
+    var guard="webReloaded_"+web.versionCode,done=false;
+    try{done=sessionStorage.getItem(guard)==="1";
+     sessionStorage.setItem(guard,"1");}catch(e){}
+    var counted=queueDl(web.versionCode);
+    if(!done){var reloaded=false;
+     var doReload=function(){if(!reloaded){reloaded=true;
+      location.reload();}};
+     setTimeout(doReload,3000);
+     counted.then(function(){setTimeout(doReload,400);});}
+   }else setUpdateStatus("Web更新の適用に失敗: "+res);
+  }else setUpdateStatus("この環境ではWeb更新を適用できません。");})
+ .catch(function(e){updateChecking=false;
+  setUpdateStatus("Web更新に失敗（現在の版のまま）: "+e.message);});}
+function showPopup(html){
+ document.getElementById("popup").innerHTML=html;
+ document.getElementById("popupWrap").style.display="flex";}
+window.closePopup=function(){
+ document.getElementById("popupWrap").style.display="none";};
+function showApkNotice(apk){
+ var key="apkNoticeShown_"+apk.versionCode;
+ var today=new Date().toDateString();
+ try{if(localStorage.getItem(key)===today)return;}catch(e){}
+ showPopup("<h3>アップデートのお知らせ</h3>"
+  +'<div class="note">新しいバージョン v'+esc(apk.versionName)
+  +" があります。<br>"+esc(apk.releaseNotes||"")+"</div>"
+  +(apk.url?'<button class="btn" onclick="downloadApk(\''
+    +esc(apk.url)+"',"+apk.versionCode+')">ダウンロード</button>':"")
+  +'<button class="btn sub" onclick="laterApk(\''+key
+  +'\')">後で</button>');}
+window.downloadApk=function(url,code){queueDl(code);openUrl(url);};
+window.laterApk=function(key){
+ try{localStorage.setItem(key,new Date().toDateString());}catch(e){}
+ closePopup();};
+window.saveManifestUrl=function(){
+ state.settings.updateManifestUrl=
+  document.getElementById("manifestUrl").value.trim();
+ save("settingsV1",state.settings);checkUpdate(true);};
+window.resetWebUpdate=function(){
+ if(window.AndroidUpdate&&AndroidUpdate.resetWebUpdate
+   &&AndroidUpdate.resetWebUpdate())
+  setUpdateStatus("Web更新を破棄しました。次回起動から同梱版です。");
+ else setUpdateStatus("破棄できませんでした。");};
+window.exportRecords=function(){
+ var blob=new Blob([JSON.stringify(state.records,null,2)],
+  {type:"application/json"});
+ var a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="earphone-check-records.json";a.click();};
+window.importRecords=function(input){
+ var f=input.files&&input.files[0];if(!f)return;
+ f.text().then(function(t){
+  var recs=L.normalizeRecords(JSON.parse(t));
+  if(!recs.length){alert("取り込める記録がありません");return;}
+  var ids={};state.records.forEach(function(r){ids[r.id]=true;});
+  recs.forEach(function(r){if(!ids[r.id])state.records.push(r);});
+  persistRecords();alert(recs.length+"件を取り込みました");
+  render();}).catch(function(){alert("読み込みに失敗しました");});};
+function settingsHtml(){
+ return '<div class="card"><h2>設定</h2>'
+  +'<div class="note">バージョン: v'+esc(updateInfo.appVersionName
+   ||APP_VERSION_NAME)
+  +(updateInfo.webVersionCode>updateInfo.appVersionCode
+   ?"（Web更新 v"+esc(updateInfo.webVersionName)+" 適用中）"
+   :"（同梱版）")+"</div>"
+  +'<label class="f">更新マニフェストURL（空欄=既定）</label>'
+  +'<input type="text" id="manifestUrl" value="'
+  +esc(state.settings.updateManifestUrl)+'" placeholder="'
+  +esc(DEFAULT_UPDATE_MANIFEST_URL)+'">'
+  +'<button class="btn" onclick="saveManifestUrl()">保存して確認</button>'
+  +'<button class="btn sub" onclick="checkUpdate(true)">今すぐ確認</button>'
+  +'<button class="btn sub" onclick="resetWebUpdate()">Web更新を破棄</button>'
+  +'<div class="note" id="updateStatus">'
+  +esc(localStorage.getItem("updateStatusV1")||"")+"</div></div>"
+  +'<div class="card"><h2>記録データ</h2>'
+  +'<button class="btn sub" onclick="exportRecords()">JSON書き出し</button>'
+  +'<label class="btn sub" style="display:inline-block">JSON取り込み'
+  +'<input type="file" accept="application/json,.json" '
+  +'style="display:none" onchange="importRecords(this)"></label>'
+  +'<div class="note">記録は端末内に保存されます（'
+  +state.records.length+"件）。</div></div>";}
+
+// ---------- 描画 ----------
+var TABS=[["check","✓","チェック"],["tone","♪","テスト音"],
+ ["songs","▶","得意曲"],["lossless","💿","ロスレス"],
+ ["burn","🔥","エージング"],["records","📊","記録・比較"],
+ ["settings","⚙","設定"]];
+window.setTab=function(t){state.tab=t;render();window.scrollTo(0,0);};
+function render(){
+ document.getElementById("tabs").innerHTML=TABS.map(function(t){
+  return '<button class="'+(state.tab===t[0]?"on":"")
+   +'" onclick="setTab(\''+t[0]+'\')"><span class="ic">'+t[1]
+   +"</span>"+t[2]+"</button>";}).join("");
+ var html="";
+ if(state.tab==="check")html=checkHtml();
+ else if(state.tab==="tone")html=toneHtml();
+ else if(state.tab==="songs")html=songsHtml();
+ else if(state.tab==="lossless")html=losslessHtml();
+ else if(state.tab==="burn")html=burnHtml();
+ else if(state.tab==="records")html=recordsHtml();
+ else html=settingsHtml();
+ document.getElementById("main").innerHTML=html;
+ if(state.tab==="check")
+  setTimeout(function(){drawBandChart("bandChart",
+   [{name:state.draft.name||"評価中",bands:state.draft.bands}]);},0);
+ var vl=document.getElementById("volLabel");
+ if(vl)vl.textContent=Math.round(toneVolume*100)+"%";
+ updateSeek();}
+document.title=APP_NAME;
+document.getElementById("verLabel").textContent="v"
+ +((updateInfo.webVersionCode>updateInfo.appVersionCode
+   &&updateInfo.webVersionName)?updateInfo.webVersionName
+   :(updateInfo.appVersionName||APP_VERSION_NAME));
+render();
+try{if(window.AndroidUpdate&&AndroidUpdate.bootOk)
+ AndroidUpdate.bootOk();}catch(e){}
+// お知らせ（初回のみ）
+(function(){
+ var cur=Math.max(updateInfo.appVersionCode,
+  updateInfo.webVersionCode||0);
+ var last=load("whatsNewShown",0);
+ var notes=L.pendingReleaseNotes(last,cur);
+ if(notes.length){
+  showPopup("<h3>アップデート内容</h3>"+notes.map(function(n){
+   return '<div class="note"><b>v'+esc(n.versionName)+"</b><br>"
+    +n.notes.map(esc).join("<br>")+"</div>";}).join("")
+   +'<button class="btn" onclick="closePopup()">閉じる</button>');
+  save("whatsNewShown",cur);}})();
+checkUpdate(false);
+document.addEventListener("visibilitychange",function(){
+ if(!document.hidden&&Date.now()-lastUpdateCheckAt>5*60000)
+  checkUpdate(false);});
+</script>
+</body>
+</html>
