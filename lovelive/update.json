@@ -1,38 +1,38 @@
 {
  "schemaVersion": 1,
  "web": {
-  "versionCode": 149,
-  "versionName": "1.3.19",
+  "versionCode": 150,
+  "versionName": "1.3.20",
   "minAppVersionCode": 135,
-  "releaseNotes": "v1.3.19: ジャケット写真モードで大きなジャケット画像と小さいプレイヤーが重なって2重に表示されていた問題を修正しました。別途ジャケット画像を表示せず、YouTubeプレイヤー自体を大きく表示して、MVモード・ジャケット写真モードとも画面上の表示は1つだけになりました（MVバリエーションを選ぶとMV表示になります）",
+  "releaseNotes": "v1.3.20: PWA版（iPhone等）でMVの全画面表示ボタンを押しても何も反応しなかった不具合を修正しました。iPhoneでは全画面APIが使えないため、画面いっぱいにプレイヤーを表示する方式に切り替え、「全画面終了」ボタンで戻れるようになりました（横向きにすると大きく見えます）",
   "files": [
    {
     "path": "index.html",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/149/index.html",
-    "sha256": "0b751d7ec977d9fb3494db0aba0ab44016d2bf02e53bbe1b7a0295c2399ad1a7"
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/150/index.html",
+    "sha256": "83cdd75cfd3ab8327dfdab6e3b1722c1c8b6bb92c4092ba597042ed7996aa2b7"
    },
    {
     "path": "logic.js",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/149/logic.js",
-    "sha256": "2ea88f770e9c49aff10323953691ec4eaf5e01b8ca971a098c83ce466dedc383"
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/150/logic.js",
+    "sha256": "d941cb090e4b88155ce195d5d6b35655303f742a9379a5e433f3e8ac329052eb"
    },
    {
     "path": "roster.js",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/149/roster.js",
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/150/roster.js",
     "sha256": "87ba88b84b6c0f67e1b776fc9a59139efdcd5d97b4495328cbc4b711aa6222f8"
    },
    {
     "path": "birthdays.js",
-    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/149/birthdays.js",
+    "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/web/150/birthdays.js",
     "sha256": "e89a6814f5a1407801a226e81160f54c46fa5b702fa9585710801883eb2a379d"
    }
   ]
  },
  "apk": {
-  "versionCode": 149,
-  "versionName": "1.3.19",
-  "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/apk/LOVELIVE_INFO_1.3.19.apk",
-  "sha256": "e1b7e1b027c5007756e6da05b748cdbb4862cb627129234b25fbffc27bb5acc2",
-  "releaseNotes": "v1.3.19: ジャケット写真モードで大きなジャケット画像と小さいプレイヤーが重なって2重に表示されていた問題を修正しました。別途ジャケット画像を表示せず、YouTubeプレイヤー自体を大きく表示して、MVモード・ジャケット写真モードとも画面上の表示は1つだけになりました（MVバリエーションを選ぶとMV表示になります）"
+  "versionCode": 150,
+  "versionName": "1.3.20",
+  "url": "https://youkona3-ux.github.io/hololive-app-store/lovelive/apk/LOVELIVE_INFO_1.3.20.apk",
+  "sha256": "493ef183095032a83e3ebacf7f534e43414c95d8154ff1739fa262a6735ac615",
+  "releaseNotes": "v1.3.20: PWA版（iPhone等）でMVの全画面表示ボタンを押しても何も反応しなかった不具合を修正しました。iPhoneでは全画面APIが使えないため、画面いっぱいにプレイヤーを表示する方式に切り替え、「全画面終了」ボタンで戻れるようになりました（横向きにすると大きく見えます）"
  }
 }
