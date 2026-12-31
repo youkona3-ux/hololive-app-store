@@ -25,38 +25,40 @@
 <section class="info-row" aria-label="PureTone アプリ情報">
 <div class="info-cell"><div class="info-value" data-rating-value="puretone">—</div><div class="info-label" data-rating-label="puretone">評価</div></div>
 <div class="info-cell"><div class="info-value" data-download-count="puretone">—</div><div class="info-label">ダウンロード</div></div>
-<div class="info-cell"><div class="info-value">0.07 MB</div><div class="info-label">容量</div></div>
+<div class="info-cell"><div class="info-value">0.08 MB</div><div class="info-label">容量</div></div>
 <div class="info-cell"><div class="info-value">8.0+</div><div class="info-label">Android</div></div>
 </section>
 <section class="install">
 <div class="install-btn-row">
 <div class="install-btn-col"><span class="install-btn-label">Android</span>
-<a class="install-btn" id="puretone-install-btn" data-download-app="puretone" href="puretone/apk/PURETONE_1.0.0.apk" download>インストール</a></div>
+<a class="install-btn" id="puretone-install-btn" data-download-app="puretone" href="puretone/apk/PURETONE_1.1.0.apk" download>インストール</a></div>
 <div class="install-btn-col"><span class="install-btn-label">iPhone（iOS）</span>
 <a class="install-btn pwa-btn" href="pwa/puretone/">PWA版を開く</a></div>
 </div>
-<p class="install-note">最新版 <strong id="puretone-latest-version">v1.0.0</strong>（APK直接ダウンロード）。上書きインストールでアップデートできます（データは保持されます）。インストール時はAndroidの確認画面が表示されます。</p>
+<p class="install-note">最新版 <strong id="puretone-latest-version">v1.1.0</strong>（APK直接ダウンロード）。上書きインストールでアップデートできます（データは保持されます）。インストール時はAndroidの確認画面が表示されます。</p>
 <p class="install-note">アプリ内の自動アップデート確認は <a href="puretone/update.json">puretone/update.json</a> を参照します。Web更新は自動適用、APK更新は通知されます。</p>
 <p class="install-note">ダウンロード回数は目安です。集計開始（2026年12月31日）以降の、EPISODE STOREのインストールボタン押下とアプリ内アップデート（APKダウンロード開始／Web更新の適用、同じバージョンは1台の端末で1回）を含みます。集計開始前の分、APKへの直接リンク、PWA版の利用は含まれません。実際にインストールが完了した台数とは一致しません。</p>
 </section>
 <section class="install" id="pwa">
 <h2>iPhone・iPadで使う（ホーム画面に追加）</h2>
 <p class="install-note">iOS向けはPWA版（Web版）です。上の「PWA版を開く」ボタンで開き、Safariの共有ボタンから「ホーム画面に追加」を選ぶと、アプリのように全画面で使えます。</p>
-<p class="install-note">PWA版でも再生・EQ・スペクトラム表示が使えます。ネイティブDSP（64ビット処理・オーバーサンプリング・FIR）とUSB DACダイレクト出力はAndroidアプリ版のみです。</p>
+<p class="install-note">PWA版でもファイル／フォルダを選んでの再生・EQ・スペクトラム表示が使えます。端末の音楽スキャン・音楽フォルダ登録・アルバムジャケット取得、ネイティブDSP（64ビット処理・オーバーサンプリング・FIR）、USB DACダイレクト出力はAndroidアプリ版のみです（ブラウザの制限）。</p>
 </section>
 <section id="whatsnew" class="block"><h2>新機能</h2>
-<p class="whatsnew-version">v1.0.0</p><ul><li>PureTone初版。高精度DSP音楽プレイヤー。10バンドEQ（プリセット＋カスタム）、クロスフィード、ノーマライズ、64ビット処理、オーバーサンプリング、FIR/IIR切替、ディザ、USB DACダイレクト出力、スペクトラム表示</li></ul></section>
+<p class="whatsnew-version">v1.1.0</p><ul><li>端末の音楽をスキャンしてライブラリ表示（曲名・アーティスト・アルバム・長さ・フォルダ）。フォルダ別／アルバム別／アーティスト別表示と検索</li><li>音楽フォルダの登録（再起動後も使用可）</li><li>アルバムジャケット表示（アルバム一覧グリッド・アルバム詳細・再生中画面）。ジャケットが無い曲はプレースホルダー表示</li><li>プレイリストへの追加、キューへの追加</li></ul></section>
 <section id="about" class="block"><h2>このアプリについて</h2>
 <p>高精度な音質処理と、分かりやすい画面を両立させた音楽プレイヤーです。UIは独自デザインです。</p>
 <ul class="features">
-<li><strong>ローカル再生</strong>：FLAC/WAV/MP3/AAC等、ファイル・フォルダ選択、プレイリスト、お気に入り、検索、シャッフル、リピート、シーク、フェードイン、クロスフェード（Web再生時）、ギャップレス近似</li>
+<li><strong>端末ライブラリ</strong>：スマートフォン内の音楽をスキャンして表示（曲名・アーティスト・アルバム・長さ・フォルダ）。曲／アルバム／フォルダ／アーティスト別表示、検索。音楽フォルダを登録すれば再起動後も使えます（Androidアプリ版）</li>
+<li><strong>アルバムジャケット</strong>：アルバム一覧（グリッド）・アルバム詳細・再生中画面にジャケット表示。全曲再生・シャッフル再生対応。ジャケットが無い曲は「ジャケットなし」と表示します</li>
+<li><strong>ローカル再生</strong>：FLAC/WAV/MP3/AAC等、ファイル・フォルダ選択、プレイリスト、お気に入り、シャッフル、リピート、シーク、フェードイン、クロスフェード（Web再生時）、ギャップレス近似</li>
 <li><strong>10バンドEQ</strong>：プリセット8種（ボーカル／低音強調／ドンシャリ等）＋カスタム、EQカーブ表示</li>
 <li><strong>高精度DSP</strong>：クロスフィード、音量そろえ（ノーマライズ）、64ビット処理、オーバーサンプリング2/4倍、FIR（リニアフェイズ）/IIR切替、TPDFディザ</li>
 <li><strong>USB DACダイレクト出力</strong>：曲のサンプリング周波数のままUSB DACへ出力。完全な排他・ビットパーフェクト転送ではありません（端末やDACにより再サンプリングされる場合があります）</li>
 <li><strong>表示</strong>：サンプリング周波数・ビット深度、スペクトラム（Web再生時）</li>
 <li><strong>分かりやすい画面</strong>：再生中／ライブラリ／EQ／設定の4タブ、大きな再生ボタン、日本語表示</li>
 </ul>
-<p class="note">音質の優劣は環境・機材・設定で変わるため、他製品より優れているとは断定しません。ネイティブDSPはarm64端末のみ、それ以外はWeb Audio処理になります。ファイルは再起動後に選び直しが必要です。</p>
+<p class="note">音質の優劣は環境・機材・設定で変わるため、他製品より優れているとは断定しません。ネイティブDSPはarm64端末のみ、それ以外はWeb Audio処理になります。端末スキャン／登録フォルダの曲は再起動後も使えます。ファイル選択で追加した曲は再起動後に選び直しが必要です。登録フォルダの曲はタグ情報を読まず、ファイル名とフォルダ名で表示します。</p>
 </section>
 <section id="reviews" class="block" data-review-app="puretone">
 <h2>レビュー</h2>
@@ -79,15 +81,15 @@
 </form></section>
 <section id="safety" class="block"><h2>データセーフティ</h2>
 <div class="safety-card">
-<div class="safety-item"><span class="safety-icon" aria-hidden="true">⛨</span><div><p class="safety-title">ユーザーデータは収集しません</p><p class="safety-desc">設定・お気に入り・プレイリスト（曲名一覧）は端末内にのみ保存されます。選択した音楽ファイルも端末外に送信されません。</p></div></div>
+<div class="safety-item"><span class="safety-icon" aria-hidden="true">⛨</span><div><p class="safety-title">ユーザーデータは収集しません</p><p class="safety-desc">設定・お気に入り・プレイリスト・登録フォルダは端末内にのみ保存されます。音楽ファイルへのアクセス許可は端末内の曲を表示・再生するためにのみ使います。選択した音楽ファイルも端末外に送信されません。</p></div></div>
 <div class="safety-item"><span class="safety-icon" aria-hidden="true">⇄</span><div><p class="safety-title">外部通信は再生・更新確認のみ</p><p class="safety-desc">アップデート確認（マニフェスト取得）とダウンロード回数の集計のみ行います。</p></div></div>
 <div class="safety-item"><span class="safety-icon" aria-hidden="true">🔒</span><div><p class="safety-title">通信は暗号化（HTTPS）</p><p class="safety-desc">Web更新ファイルはSHA-256検証を通ったものだけ適用されます。</p></div></div>
 </div></section>
 <section id="info" class="block"><h2>アプリ情報</h2>
 <dl class="info-table">
-<div><dt>バージョン</dt><dd id="puretone-info-version">1.0.0</dd></div>
+<div><dt>バージョン</dt><dd id="puretone-info-version">1.1.0</dd></div>
 <div><dt>更新日</dt><dd>2026年12月31日</dd></div>
-<div><dt>容量</dt><dd>約0.07 MB</dd></div>
+<div><dt>容量</dt><dd>約0.08 MB</dd></div>
 <div><dt>必要なAndroid</dt><dd>8.0 以上（API 26+）</dd></div>
 <div><dt>パッケージ名</dt><dd><code>com.episodeworks.puretone</code></dd></div>
 <div><dt>カテゴリ</dt><dd>音楽／オーディオ</dd></div>

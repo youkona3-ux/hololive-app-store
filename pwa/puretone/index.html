@@ -81,6 +81,32 @@ select,input[type=text],input[type=search]{background:#0a141a;color:#e8f1f2;
  width:100%}
 #popup h3{margin:0 0 10px}
 .empty{text-align:center;color:#8fa8b3;padding:36px 10px;line-height:1.8}
+.art{object-fit:cover;background:#1a2b35;border-radius:10px;flex:none}
+.art.thumb{width:44px;height:44px}
+.art.big{width:min(72vw,320px);height:min(72vw,320px);display:block;
+ margin:6px auto 14px;border-radius:16px}
+.artPh{display:flex;flex-direction:column;align-items:center;
+ justify-content:center;color:#5b7482;border:1px dashed #2a404d;
+ gap:4px}
+.artPh span{font-size:28px;line-height:1}
+.artPh.big span{font-size:72px}
+.artPh small{font-size:11px}
+.artPh.thumb small{display:none}
+.albumGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));
+ gap:14px;margin-top:12px}
+.albumCard{cursor:pointer;text-align:left}
+.albumCard .art{width:100%;aspect-ratio:1;height:auto;display:block}
+.albumCard .an{font-size:13px;font-weight:700;margin-top:6px;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+ overflow:hidden}
+.albumCard .am{font-size:11px;color:#8fa8b3;white-space:nowrap;
+ overflow:hidden;text-overflow:ellipsis}
+.groupRow{display:flex;align-items:center;gap:10px;padding:13px 8px;
+ border-bottom:1px solid #1d2c35;cursor:pointer}
+.groupRow .g{flex:1;min-width:0}
+.groupRow .gn{font-size:15px;white-space:nowrap;overflow:hidden;
+ text-overflow:ellipsis}
+.groupRow .gm{font-size:11px;color:#8fa8b3}
 </style><link rel="manifest" href="manifest.webmanifest">
 <script>
 window.__pwaInstallEvent=null;
@@ -99,8 +125,8 @@ window.addEventListener('beforeinstallprompt',function(e){
 <link rel="icon" type="image/png" href="icon-192.png">
 </head><body>
 <header><h1>PureTone</h1><span class="sub">ピュアトーン</span>
-<div id="verLabel">v1.0.0</div></header>
-<div id="pwaNotice" style="display:block;background:#2a1a12;border:1px solid #8a5a2b;color:#f4c98a;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.6;margin:70px 14px -56px;position:relative;z-index:5">PWA版（β）: ネイティブDSP（64ビット処理・オーバーサンプリング・FIR）とUSB DACダイレクト出力は使えません。再生・EQ・スペクトラム表示は利用できます。<button type="button" onclick="document.getElementById('pwaNotice').style.display='none'" style="float:right;background:none;border:none;color:#f4c98a;font-size:14px;cursor:pointer">✕</button></div>
+<div id="verLabel">v1.1.0</div></header>
+<div id="pwaNotice" style="display:block;background:#2a1a12;border:1px solid #8a5a2b;color:#f4c98a;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.6;margin:70px 14px -56px;position:relative;z-index:5">PWA版（β）: 端末の音楽スキャン・音楽フォルダ登録・アルバムジャケット取得、ネイティブDSP（64ビット処理・オーバーサンプリング・FIR）、USB DACダイレクト出力は使えません（ブラウザの制限）。ファイル／フォルダを選んでの再生・EQ・スペクトラム表示は利用できます。<button type="button" onclick="document.getElementById('pwaNotice').style.display='none'" style="float:right;background:none;border:none;color:#f4c98a;font-size:14px;cursor:pointer">✕</button></div>
 <main id="main"></main>
 <nav class="tabs" id="tabs"></nav>
 <div id="popupWrap"><div id="popup"></div></div>
@@ -109,7 +135,7 @@ window.addEventListener('beforeinstallprompt',function(e){
 <script src="logic.js"></script>
 <script>
 "use strict";
-var APP_NAME="PureTone",APP_VERSION_CODE=100,APP_VERSION_NAME="1.0.0";
+var APP_NAME="PureTone",APP_VERSION_CODE=110,APP_VERSION_NAME="1.1.0";
 var DEFAULT_UPDATE_MANIFEST_URL=
  "https://youkona3-ux.github.io/hololive-app-store/puretone/update.json";
 var L=window.PureToneLogic,D=window.PureToneData;
@@ -119,7 +145,10 @@ function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,
 function load(k,d){try{var v=localStorage.getItem(k);
  return v?JSON.parse(v):d;}catch(e){return d;}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
-var state={tab:"now",tracks:[],current:-1,playing:false,paused:false,
+var state={tab:"now",tracks:[],library:[],viewList:[],
+ libMode:"tracks",libGroup:null,libAlbum:null,folders:[],
+ permission:null,scanning:false,scanStatus:"",menuTrack:null,
+ current:-1,playing:false,paused:false,
  shuffle:false,repeat:0,shuffleOrder:null,search:"",
  favorites:load("favoritesV1",{}),playlists:load("playlistsV1",[]),
  settings:L.normalizeSettings(load("settingsV1",{})),
@@ -204,19 +233,22 @@ function maybeCrossfade(){
 }
 function playTrack(idx){
  if(idx<0||idx>=state.tracks.length)return;
- state.current=idx;state.positionSec=0;state.durationSec=0;
+ state.current=idx;state.positionSec=0;
+ state.durationSec=(state.tracks[idx]||{}).durationSec||0;
+ state.audioInfo="";state.usbMsg="";
  crossfadeDone=false;
  var t=cur();
  if(useNative()&&t.nativeId){
   state.engineUsed="native";
   applyDsp();AndroidAudio.play(t.nativeId);
   state.playing=true;state.paused=false;
- }else if(t.file&&ensureWeb()){
+ }else if((t.file||t.nativeId)&&ensureWeb()){
   state.engineUsed="web";
   if(AC.state==="suspended")AC.resume();
   if(audioEl.src&&audioEl.src.indexOf("blob:")===0)
    URL.revokeObjectURL(audioEl.src);
-  audioEl.src=URL.createObjectURL(t.file);
+  audioEl.src=t.file?URL.createObjectURL(t.file)
+   :"/media/"+encodeURIComponent(t.nativeId);
   applyWebDsp();
   var g=masterNode.gain;g.cancelScheduledValues(AC.currentTime);
   var base=Math.pow(10,state.settings.masterGainDb/20);
@@ -287,12 +319,104 @@ function seekTo(ratio){
 // ネイティブからのコールバック
 window.nativeTracksChosen=function(json){
  try{var arr=JSON.parse(json);
-  arr.forEach(function(t){state.tracks.push(
-   {id:t.id,nativeId:t.id,name:t.name});});
+  arr.forEach(function(t){
+   var tr=L.normalizeLibraryTrack({id:t.id,nativeId:t.id,
+    name:t.name,source:"file"});
+   state.library.push(tr);});
+  state.library=L.dedupeTracks(state.library);
   if(state.tab!=="library")state.tab="library";
   render();
  }catch(e){}
 };
+// ---- 端末ライブラリ（MediaStore / 登録フォルダ） ----
+function nativeLibrary(){
+ return !!(window.AndroidLibrary&&AndroidLibrary.scanDevice);}
+var pendingScans={};
+window.libraryChunk=function(source,json,done,total){
+ try{
+  var arr=JSON.parse(json).map(function(raw){
+   var t=L.normalizeLibraryTrack(raw);
+   if(source.indexOf("folder:")===0)
+    t.folderUri=source.slice(7);
+   return t;});
+  pendingScans[source]=(pendingScans[source]||[]).concat(arr);
+  state.scanStatus="スキャン中… "+total+"曲";
+  var el=document.getElementById("scanStatus");
+  if(el)el.textContent=state.scanStatus;
+  if(done){
+   var fresh=pendingScans[source]||[];
+   delete pendingScans[source];
+   var keep=state.library.filter(function(t){
+    if(source==="device")return t.source!=="device";
+    return !(t.source==="folder"&&t.folderUri===source.slice(7));
+   });
+   state.library=L.dedupeTracks(keep.concat(fresh));
+   if(source==="device")state.scanning=false;
+   state.scanStatus="ライブラリ "+state.library.length+"曲";
+   if(state.tab==="library")render();
+  }
+ }catch(e){}
+};
+window.libraryError=function(source,message){
+ if(source==="device")state.scanning=false;
+ if(message==="permission"){state.permission=false;
+  state.scanStatus="音楽へのアクセスが許可されていません。";}
+ else state.scanStatus="スキャンに失敗しました: "+message;
+ if(state.tab==="library")render();
+};
+window.libraryPermissionResult=function(granted){
+ state.permission=!!granted;
+ if(granted)scanDevice();
+ else{state.scanStatus=
+  "許可されなかったため、端末の音楽は表示できません。"
+  +"フォルダ登録やファイル選択は使えます。";render();}
+};
+window.libraryFolderPicked=function(json){
+ refreshFolders();
+ if(json){try{var f=JSON.parse(json);
+  AndroidLibrary.scanFolder(f.uri);}catch(e){}}
+ if(state.tab==="library")render();
+};
+function refreshFolders(){
+ if(!nativeLibrary())return;
+ try{state.folders=JSON.parse(AndroidLibrary.listFolders()||"[]");}
+ catch(e){state.folders=[];}
+}
+window.scanDevice=function(){
+ if(!nativeLibrary())return;
+ if(!AndroidLibrary.hasAudioPermission()){
+  state.permission=false;render();return;}
+ state.permission=true;state.scanning=true;
+ state.scanStatus="端末の音楽をスキャン中…";
+ AndroidLibrary.scanDevice();render();
+};
+window.requestAudioPermission=function(){
+ if(nativeLibrary())AndroidLibrary.requestAudioPermission();
+};
+window.pickMusicFolder=function(){
+ if(nativeLibrary())AndroidLibrary.pickFolder();
+};
+window.rescanFolderAt=function(i){
+ var f=state.folders[i];if(!f)return;
+ state.scanStatus="フォルダをスキャン中: "+f.name;
+ AndroidLibrary.scanFolder(f.uri);render();
+};
+window.removeFolderAt=function(i){
+ var f=state.folders[i];if(!f)return;
+ AndroidLibrary.removeFolder(f.uri);
+ state.library=state.library.filter(function(t){
+  return t.folderUri!==f.uri;});
+ refreshFolders();render();
+};
+function initLibrary(){
+ if(!nativeLibrary())return;
+ refreshFolders();
+ try{state.permission=AndroidLibrary.hasAudioPermission();}
+ catch(e){state.permission=false;}
+ if(state.permission)scanDevice();
+ state.folders.forEach(function(f){
+  try{AndroidLibrary.scanFolder(f.uri);}catch(e){}});
+}
 window.nativePickFailed=function(){};
 window.nativePlayStarted=function(id,rate,ch){
  state.audioInfo=(rate/1000)+"kHz / "+(ch===2?"ステレオ":ch+"ch")
@@ -335,22 +459,51 @@ function addFiles(fileList){
  Array.prototype.forEach.call(fileList,function(f){
   if(!/\.(flac|wav|wave|mp3|m4a|aac|ogg|opus|aif|aiff)$/i.test(f.name)
    &&(f.type||"").indexOf("audio")!==0)return;
-  state.tracks.push({id:"web"+Date.now()+"_"+added,file:f,
-   name:f.name,size:f.size});
+  var t=L.normalizeLibraryTrack({id:"web"+Date.now()+"_"+added,
+   name:f.name,size:f.size,source:"file",
+   folder:(f.webkitRelativePath||"").replace(/\/[^/]*$/,"")});
+  t.file=f;
+  state.library.push(t);
   added++;
  });
- if(added){state.tab="library";render();}
+ if(added){state.library=L.dedupeTracks(state.library);
+  state.tab="library";render();}
 }
+window.playFromView=function(i){
+ state.tracks=state.viewList.slice();
+ playTrack(i);
+};
+window.playListAll=function(shuffle){
+ if(!state.viewList.length)return;
+ state.tracks=state.viewList.slice();
+ state.shuffle=!!shuffle;
+ state.shuffleOrder=shuffle
+  ?L.makeShuffleOrder(state.tracks.length,-1):null;
+ playTrack(shuffle?state.shuffleOrder[0]:0);
+};
 window.pickNative=function(){
  if(nativeAvailable())AndroidAudio.pickFiles();
  else document.getElementById("fileInput").click();
 };
 window.onFiles=function(input){addFiles(input.files);input.value="";};
 window.onFolder=function(input){addFiles(input.files);input.value="";};
-window.toggleFav=function(i){
- var name=state.tracks[i].name;
- if(state.favorites[name])delete state.favorites[name];
- else state.favorites[name]=1;
+function isFav(t){
+ return !!(state.favorites[L.trackKey(t)]
+  ||state.favorites[t.name]);}
+window.toggleFavView=function(i){
+ var t=state.viewList[i];if(!t)return;
+ var key=L.trackKey(t);
+ if(isFav(t)){delete state.favorites[key];
+  delete state.favorites[t.name];}
+ else state.favorites[key]=1;
+ save("favoritesV1",state.favorites);render();
+};
+window.toggleFavQueue=function(i){
+ var t=state.tracks[i];if(!t)return;
+ var key=L.trackKey(t);
+ if(isFav(t)){delete state.favorites[key];
+  delete state.favorites[t.name];}
+ else state.favorites[key]=1;
  save("favoritesV1",state.favorites);render();
 };
 window.removeTrack=function(i){
@@ -360,13 +513,73 @@ window.removeTrack=function(i){
  render();
 };
 window.clearLibrary=function(){stopAll();state.tracks=[];
- state.current=-1;render();};
+ state.library=[];state.current=-1;state.libGroup=null;
+ state.libAlbum=null;render();};
+function playlistEntry(t){
+ return {key:L.trackKey(t),name:t.name,title:t.title||t.name};}
 window.savePlaylist=function(){
- var name=prompt("プレイリスト名（曲名の一覧を保存します）");
+ var name=prompt("プレイリスト名");
  if(!name)return;
  state.playlists.push({name:name,
-  tracks:state.tracks.map(function(t){return t.name;})});
+  tracks:state.tracks.map(playlistEntry)});
  save("playlistsV1",state.playlists);render();
+};
+window.addMenu=function(i){
+ var t=state.viewList[i];if(!t)return;
+ state.menuTrack=t;
+ var h="<h3>"+esc(t.title||L.trackTitle(t.name))+"</h3>"
+  +'<button class="btn" onclick="queueAdd()">キューに追加</button>'
+  +'<div class="note" style="margin:10px 0 4px">'
+  +'プレイリストに追加</div>'
+  +state.playlists.map(function(p,pi){
+   return '<button class="btn small sub" '
+    +'onclick="addToPlaylistAt('+pi+')">'+esc(p.name)+"</button>";
+  }).join("")
+  +'<button class="btn small sub" onclick="addToNewPlaylist()">'
+  +'＋ 新しいプレイリスト</button>'
+  +'<div style="margin-top:12px">'
+  +'<button class="btn sub" onclick="closePopup()">閉じる</button>'
+  +"</div>";
+ showPopup(h);
+};
+window.queueAdd=function(){
+ if(state.menuTrack)state.tracks.push(state.menuTrack);
+ closePopup();render();
+};
+window.addToPlaylistAt=function(pi){
+ var p=state.playlists[pi];
+ if(p&&state.menuTrack){
+  p.tracks.push(playlistEntry(state.menuTrack));
+  save("playlistsV1",state.playlists);}
+ closePopup();render();
+};
+window.addToNewPlaylist=function(){
+ var name=prompt("プレイリスト名");
+ if(!name||!state.menuTrack)return;
+ state.playlists.push({name:name,
+  tracks:[playlistEntry(state.menuTrack)]});
+ save("playlistsV1",state.playlists);
+ closePopup();render();
+};
+window.playPlaylist=function(pi,shuffle){
+ var p=state.playlists[pi];if(!p)return;
+ var byKey={},byName={};
+ state.library.forEach(function(t){
+  byKey[L.trackKey(t)]=t;byName[t.name]=t;});
+ var matched=[];
+ p.tracks.forEach(function(e){
+  var t=(typeof e==="string")?byName[e]
+   :(byKey[e.key]||byName[e.name]);
+  if(t)matched.push(t);});
+ if(!matched.length){
+  showPopup("<h3>再生できる曲がありません</h3>"
+   +'<div class="note">このプレイリストの曲がライブラリに'
+   +'見つかりません。端末の音楽をスキャンするか、'
+   +'ファイル／フォルダを選び直してください。</div>'
+   +'<button class="btn" onclick="closePopup()">閉じる</button>');
+  return;}
+ state.viewList=matched;
+ playListAll(shuffle);
 };
 window.deletePlaylist=function(i){
  state.playlists.splice(i,1);save("playlistsV1",state.playlists);
@@ -397,14 +610,20 @@ function viewNow(){
  var h='<div class="card">';
  if(!t){
   h+='<div class="empty">曲が選ばれていません。<br>'
-   +'ライブラリから音楽ファイルを追加してください。</div>'
+   +'ライブラリから曲を選んでください。</div>'
    +'<div style="text-align:center">'
    +'<button class="btn" onclick="setTab(\'library\')">'
    +'ライブラリへ</button></div>';
  }else{
-  h+='<div class="nowTitle">'+esc(L.trackTitle(t.name))+"</div>"
-   +'<div class="nowInfo" id="audioInfo">'+esc(state.audioInfo)
-   +"</div>"
+  h+=artHtml(t,"big")
+   +'<div class="nowTitle" style="text-align:center">'
+   +esc(t.title||L.trackTitle(t.name))+"</div>"
+   +((t.artist||t.album)
+     ?'<div class="note" style="text-align:center">'
+      +esc([t.artist,t.album].filter(Boolean).join(" / "))
+      +"</div>":"")
+   +'<div class="nowInfo" id="audioInfo" style="text-align:center">'
+   +esc(state.audioInfo)+"</div>"
    +(state.usbMsg?'<div class="note">'+esc(state.usbMsg)+"</div>":"")
    +'<canvas id="spectrum" width="680" height="180" '
    +'style="margin-top:12px"></canvas>'
@@ -434,7 +653,7 @@ function viewNow(){
  h+="</div>";
  if(state.tracks.length){
   h+='<div class="card"><h2>再生キュー（'+state.tracks.length
-   +'曲）</h2>'+trackListHtml(state.tracks)+"</div>";
+   +'曲）</h2>'+trackListHtml(state.tracks,"queue")+"</div>";
  }
  return h;
 }
@@ -445,66 +664,282 @@ window.toggleShuffle=function(){
  render();
 };
 window.cycleRepeat=function(){state.repeat=(state.repeat+1)%3;render();};
-function trackListHtml(list){
- return list.map(function(t){
-  var i=state.tracks.indexOf(t);
-  var fav=!!state.favorites[t.name];
-  return '<div class="track'+(i===state.current?" playing":"")
-   +'" onclick="playTrack('+i+')">'
+function artHtml(t,cls){
+ if(t&&nativeLibrary()&&(t.albumId>0||t.nativeId)){
+  var src=t.albumId>0?"/art/"+t.albumId
+   :"/art-track/"+encodeURIComponent(t.nativeId);
+  var alt=(t.albumId>0&&t.nativeId)
+   ?' data-alt="/art-track/'+encodeURIComponent(t.nativeId)+'"':"";
+  return '<img class="art '+cls+'" src="'+src+'"'+alt
+   +' onerror="artError(this)" alt="">';
+ }
+ return '<div class="art artPh '+cls+'"><span>♪</span>'
+  +'<small>ジャケットなし</small></div>';
+}
+window.artError=function(img){
+ var alt=img.getAttribute("data-alt");
+ if(alt){img.removeAttribute("data-alt");img.src=alt;return;}
+ var d=document.createElement("div");
+ d.className=img.className+" artPh";
+ d.innerHTML="<span>♪</span><small>ジャケットなし</small>";
+ if(img.parentNode)img.parentNode.replaceChild(d,img);
+};
+function trackMeta(t){
+ var parts=[];
+ if(t.artist)parts.push(t.artist);
+ if(t.album)parts.push(t.album);
+ if(t.folder)parts.push(t.folder);
+ if(t.durationSec>0)parts.push(L.formatTime(t.durationSec));
+ if(L.isLosslessFileName(t.name))parts.push("ロスレス");
+ return parts.join(" ・ ");
+}
+// mode: "view"（ライブラリ、タップでこの一覧をキューにして再生）
+//       "queue"（再生中タブのキュー）
+function trackListHtml(list,mode){
+ var cap=mode==="queue"?list.length:500;
+ var shown=list.slice(0,cap);
+ var h=shown.map(function(t,i){
+  var isCur=mode==="queue"&&i===state.current;
+  var fav=isFav(t);
+  var click=mode==="queue"?"playTrack("+i+")":"playFromView("+i+")";
+  var favClick=mode==="queue"?"toggleFavQueue("+i+")"
+   :"toggleFavView("+i+")";
+  return '<div class="track'+(isCur?" playing":"")
+   +'" onclick="'+click+'">'
+   +artHtml(t,"thumb")
    +'<div class="t"><div class="name">'
-   +(i===state.current?"♪ ":"")+esc(L.trackTitle(t.name))+"</div>"
-   +'<div class="meta">'+esc(t.name)
-   +(L.isLosslessFileName(t.name)?" ・ ロスレス":"")+"</div></div>"
+   +(isCur?"♪ ":"")
+   +(t.trackNo?t.trackNo+". ":"")
+   +esc(t.title||L.trackTitle(t.name))+"</div>"
+   +'<div class="meta">'+esc(trackMeta(t))+"</div></div>"
    +'<button class="heart'+(fav?" on":"")
-   +'" onclick="event.stopPropagation();toggleFav('+i
-   +')" aria-label="お気に入り">'+(fav?"♥":"♡")+"</button>"
-   +'<button class="heart" onclick="event.stopPropagation();'
-   +'removeTrack('+i+')" aria-label="削除">✕</button></div>';
+   +'" onclick="event.stopPropagation();'+favClick
+   +'" aria-label="お気に入り">'+(fav?"♥":"♡")+"</button>"
+   +(mode==="view"
+     ?'<button class="heart" onclick="event.stopPropagation();'
+      +'addMenu('+i+')" aria-label="追加">＋</button>'
+     :'<button class="heart" onclick="event.stopPropagation();'
+      +'removeTrack('+i+')" aria-label="削除">✕</button>')
+   +"</div>";
  }).join("");
+ if(list.length>cap)
+  h+='<div class="note" style="padding:10px 8px">全'+list.length
+   +'曲中'+cap+'曲を表示しています。検索で絞り込んでください。</div>';
+ return h;
 }
 function viewLibrary(){
- var h='<div class="card"><h2>音楽ファイルを追加</h2>'
-  +'<button class="btn" onclick="pickNative()">ファイルを選ぶ</button>'
+ var h="";
+ if(nativeLibrary()){
+  h+='<div class="card"><h2>端末の音楽</h2>';
+  if(state.permission){
+   h+='<button class="btn" onclick="scanDevice()">'
+    +(state.scanning?"スキャン中…":"端末の音楽をスキャン")
+    +"</button>";
+  }else{
+   h+='<div class="note">スマートフォン内の音楽を自動で'
+    +'見つけて表示するには、音楽ファイルへのアクセス許可が'
+    +'必要です。</div>'
+    +'<button class="btn" onclick="requestAudioPermission()">'
+    +'音楽へのアクセスを許可する</button>';
+  }
+  h+='<button class="btn sub" onclick="pickMusicFolder()">'
+   +'音楽フォルダを登録</button>'
+   +'<div class="note" id="scanStatus">'
+   +esc(state.scanStatus||"")+"</div>";
+  if(state.folders.length){
+   h+=state.folders.map(function(f,i){
+    return '<div class="row"><div><div class="lab">📁 '
+     +esc(f.name)+'</div><div class="desc">登録フォルダ'
+     +'（再起動後も使えます）</div></div><div>'
+     +'<button class="btn small sub" onclick="rescanFolderAt('
+     +i+')">再スキャン</button>'
+     +'<button class="btn small sub" onclick="removeFolderAt('
+     +i+')">解除</button></div></div>';
+   }).join("");
+  }
+  h+='<div class="note">登録フォルダの曲はファイル名と'
+   +'フォルダ名で表示します（タグ情報は端末スキャン側で'
+   +'取得します）。ジャケットは埋め込み画像を表示します。'
+   +"</div></div>";
+ }else{
+  h+='<div class="card"><h2>音楽ファイルを追加</h2>'
+   +'<div class="note">PWA版（ブラウザ）では、'
+   +'スマートフォンのストレージを自動スキャンできません'
+   +'（ブラウザの制限）。下のボタンでファイル／フォルダを'
+   +'選んでください。再起動後は選び直しが必要です。</div></div>';
+ }
+ h+='<div class="card"><h2>ファイルを選んで追加</h2>'
+  +'<button class="btn sub" onclick="pickNative()">ファイルを選ぶ</button>'
   +'<button class="btn sub" onclick="document.getElementById('
   +"'folderInput').click()\">フォルダを選ぶ</button>"
   +'<input type="file" id="fileInput" accept="audio/*,.flac,.wav,.mp3,.m4a,.aac,.ogg,.opus" multiple style="display:none" onchange="onFiles(this)">'
   +'<input type="file" id="folderInput" webkitdirectory multiple style="display:none" onchange="onFolder(this)">'
   +'<div class="note">FLAC / WAV / MP3 / AAC などに対応。'
-  +'ファイルは端末内でのみ再生され、送信されません。'
-  +'再起動後は選び直しが必要です（ブラウザの制限）。</div></div>';
- h+='<div class="card"><h2>ライブラリ（'+state.tracks.length
+  +'ファイルは端末内でのみ再生され、送信されません。</div></div>';
+ h+='<div class="card"><h2>ライブラリ（'+state.library.length
   +'曲）</h2>'
-  +'<input type="search" placeholder="曲名で検索" value="'
+  +'<input type="search" placeholder="曲名・アーティスト・アルバム・フォルダで検索" value="'
   +esc(state.search)+'" oninput="state.search=this.value;renderLib()">'
+  +'<div class="seg" style="margin:12px 0">'
+  +[["tracks","曲"],["albums","アルバム"],["folders","フォルダ"],
+    ["artists","アーティスト"]].map(function(m){
+     return '<button class="'+(state.libMode===m[0]?"on":"")
+      +'" onclick="setLibMode(\''+m[0]+'\')">'+m[1]+"</button>";
+    }).join("")
+  +"</div>"
   +'<div id="libList">'+libListHtml()+"</div>"
-  +(state.tracks.length
-   ?'<button class="btn small sub" onclick="savePlaylist()">'
-    +'プレイリストとして保存</button>'
-    +'<button class="btn small sub" onclick="clearLibrary()">'
-    +'すべて消去</button>':"")
+  +(state.library.length
+   ?'<button class="btn small sub" onclick="clearLibrary()">'
+    +'ライブラリを空にする</button>':"")
   +"</div>";
  if(state.playlists.length){
-  h+='<div class="card"><h2>保存したプレイリスト</h2>'
+  h+='<div class="card"><h2>プレイリスト</h2>'
    +state.playlists.map(function(p,i){
+    var names=p.tracks.map(function(e){
+     return typeof e==="string"?L.trackTitle(e)
+      :(e.title||L.trackTitle(e.name||""));});
     return '<div class="row"><div><div class="lab">'+esc(p.name)
      +'</div><div class="desc">'+p.tracks.length+"曲: "
-     +esc(p.tracks.slice(0,3).map(L.trackTitle).join(" / "))
-     +(p.tracks.length>3?" …":"")+"</div></div>"
+     +esc(names.slice(0,3).join(" / "))
+     +(p.tracks.length>3?" …":"")+"</div></div><div>"
+     +'<button class="btn small" onclick="playPlaylist('+i
+     +',false)">再生</button>'
+     +'<button class="btn small sub" onclick="playPlaylist('+i
+     +',true)">シャッフル</button>'
      +'<button class="btn small sub" onclick="deletePlaylist('
-     +i+')">削除</button></div>';
+     +i+')">削除</button></div></div>';
    }).join("")
-   +'<div class="note">ファイル自体は保存できないため、'
-   +'曲名の一覧のみ保存されます。</div></div>';
+   +'<div class="note">端末スキャン／登録フォルダの曲は、'
+   +'再起動後もスキャンすればそのまま再生できます。'
+   +'ファイル選択で追加した曲は選び直しが必要です。</div></div>';
+ }
+ if(state.tracks.length){
+  h+='<div class="card"><h2>再生キュー（'+state.tracks.length
+   +'曲）</h2>'
+   +'<button class="btn small sub" onclick="savePlaylist()">'
+   +'キューをプレイリストとして保存</button></div>';
  }
  return h;
 }
+window.setLibMode=function(m){
+ state.libMode=m;state.libGroup=null;state.libAlbum=null;render();
+};
+window.openGroup=function(type,idx){
+ var groups=state._groups||[];
+ var g=groups[idx];if(!g)return;
+ state.libGroup={type:type,key:g.key};render();
+};
+window.openAlbum=function(idx){
+ var groups=state._albums||[];
+ var g=groups[idx];if(!g)return;
+ state.libAlbum=g.key;render();
+};
+window.closeLibDetail=function(){
+ state.libGroup=null;state.libAlbum=null;render();
+};
 function libListHtml(){
- var q=state.search.toLowerCase();
- var list=state.tracks.filter(function(t){
-  return !q||t.name.toLowerCase().indexOf(q)>=0;});
- if(!list.length)
-  return '<div class="empty">曲がありません。</div>';
- return trackListHtml(list);
+ var filtered=L.filterTracks(state.library,state.search);
+ if(!state.library.length){
+  state.viewList=[];
+  return '<div class="empty">曲がありません。<br>'
+   +(nativeLibrary()
+     ?"「端末の音楽をスキャン」または「音楽フォルダを登録」"
+      +"を押してください。"
+     :"ファイル／フォルダを選んでください。")
+   +"</div>";
+ }
+ if(state.libAlbum){
+  var albums=L.groupAlbums(filtered);
+  var alb=null;
+  albums.forEach(function(g){
+   if(g.key===state.libAlbum)alb=g;});
+  if(alb){
+   state.viewList=alb.tracks;
+   var totalSec=alb.tracks.reduce(function(a,t){
+    return a+(t.durationSec||0);},0);
+   return '<button class="btn small sub" '
+    +'onclick="closeLibDetail()">← アルバム一覧へ</button>'
+    +artHtml(alb.artTrack,"big")
+    +'<div class="nowTitle" style="text-align:center">'
+    +esc(alb.label)+"</div>"
+    +'<div class="note" style="text-align:center">'
+    +esc(alb.artist||"不明なアーティスト")+" ・ "+alb.count+"曲"
+    +(totalSec?" ・ "+L.formatTime(totalSec):"")+"</div>"
+    +'<div style="text-align:center;margin:12px 0">'
+    +'<button class="btn" onclick="playListAll(false)">'
+    +'▶ 全曲再生</button>'
+    +'<button class="btn sub" onclick="playListAll(true)">'
+    +'シャッフル再生</button></div>'
+    +trackListHtml(alb.tracks,"view");
+  }
+  state.libAlbum=null;
+ }
+ if(state.libGroup){
+  var type=state.libGroup.type;
+  var groups=L.groupTracks(filtered,type);
+  var grp=null;
+  groups.forEach(function(g){
+   if(g.key===state.libGroup.key)grp=g;});
+  if(grp){
+   var list=L.sortTracks(grp.tracks);
+   state.viewList=list;
+   return '<button class="btn small sub" '
+    +'onclick="closeLibDetail()">← 一覧へ</button>'
+    +'<div class="nowTitle" style="margin:10px 0 2px">'
+    +esc(grp.label)+"</div>"
+    +'<div class="note">'+grp.count+"曲</div>"
+    +'<div style="margin:12px 0">'
+    +'<button class="btn" onclick="playListAll(false)">'
+    +'▶ 全曲再生</button>'
+    +'<button class="btn sub" onclick="playListAll(true)">'
+    +'シャッフル再生</button></div>'
+    +trackListHtml(list,"view");
+  }
+  state.libGroup=null;
+ }
+ if(state.libMode==="albums"){
+  var albs=L.groupAlbums(filtered);
+  state._albums=albs;
+  state.viewList=[];
+  if(!albs.length)return '<div class="empty">'
+   +'該当するアルバムがありません。</div>';
+  var cap=300;
+  var h='<div class="note">'+albs.length+"アルバム</div>"
+   +'<div class="albumGrid">'
+   +albs.slice(0,cap).map(function(g,i){
+     return '<div class="albumCard" onclick="openAlbum('+i+')">'
+      +artHtml(g.artTrack,"")
+      +'<div class="an">'+esc(g.label)+"</div>"
+      +'<div class="am">'+esc(g.artist||"不明なアーティスト")
+      +" ・ "+g.count+"曲</div></div>";
+    }).join("")
+   +"</div>";
+  if(albs.length>cap)
+   h+='<div class="note" style="margin-top:10px">全'+albs.length
+    +'アルバム中'+cap+'件を表示しています。'
+    +'検索で絞り込んでください。</div>';
+  return h;
+ }
+ if(state.libMode==="folders"||state.libMode==="artists"){
+  var gtype=state.libMode==="folders"?"folder":"artist";
+  var gs=L.groupTracks(filtered,gtype);
+  state._groups=gs;
+  state.viewList=[];
+  if(!gs.length)return '<div class="empty">'
+   +'該当する項目がありません。</div>';
+  return gs.map(function(g,i){
+   return '<div class="groupRow" onclick="openGroup(\''
+    +gtype+"',"+i+')"><div class="g"><div class="gn">'
+    +(gtype==="folder"?"📁 ":"")+esc(g.label)+"</div>"
+    +'<div class="gm">'+g.count+"曲</div></div>"
+    +'<span style="color:#5b7482">›</span></div>';
+  }).join("");
+ }
+ var list=L.sortTracks(filtered);
+ state.viewList=list;
+ if(!list.length)return '<div class="empty">'
+  +'該当する曲がありません。</div>';
+ return trackListHtml(list,"view");
 }
 window.renderLib=function(){
  var el=document.getElementById("libList");
@@ -861,6 +1296,7 @@ if(nativeAvailable()){
 }
 applyDsp();
 render();
+initLibrary();
 try{if(window.AndroidUpdate&&AndroidUpdate.bootOk)
  AndroidUpdate.bootOk();}catch(e){}
 (function(){
@@ -979,5 +1415,4 @@ document.addEventListener("visibilitychange",function(){
  },800);
 })();
 </script>
-</body>
-</html>
+</body></html>

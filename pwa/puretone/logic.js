@@ -284,7 +284,159 @@
     return /\.(flac|wav|wave|aif|aiff|alac|m4a)$/i.test(
       String(name || ""));
   }
+  // ---- 端末ライブラリ（MediaStore / SAFフォルダ） ----
+  // ネイティブ側から届く曲情報を正規化する。title/artist/album/
+  // durationSec/folder が無い場合は空・0のまま（推測で埋めない）。
+  function normalizeLibraryTrack(raw) {
+    raw = raw || {};
+    var name = String(raw.name || "");
+    var title = String(raw.title || "").trim();
+    if (!title || title === "<unknown>") title = trackTitle(name);
+    function clean(v) {
+      v = String(v || "").trim();
+      return v === "<unknown>" ? "" : v;
+    }
+    var dur = Number(raw.durationSec);
+    if (!isFinite(dur) || dur < 0) dur = 0;
+    var size = Number(raw.size);
+    if (!isFinite(size) || size < 0) size = 0;
+    return {
+      id: String(raw.id || ""),
+      nativeId: String(raw.nativeId || raw.id || ""),
+      name: name, title: title,
+      artist: clean(raw.artist), album: clean(raw.album),
+      durationSec: Math.round(dur), size: size,
+      folder: String(raw.folder || "").replace(/^\/+|\/+$/g, ""),
+      albumId: Number(raw.albumId) > 0 ? Number(raw.albumId) : 0,
+      trackNo: Number(raw.trackNo) > 0
+        ? Number(raw.trackNo) % 1000 : 0,
+      source: ["device", "folder", "file"].indexOf(raw.source) >= 0
+        ? raw.source : "file",
+      uriKey: String(raw.uriKey || "")
+    };
+  }
+  function trackKey(t) {
+    if (!t) return "";
+    return t.uriKey || t.id || t.name || "";
+  }
+  // 同じ曲の重複除去。URI一致、またはファイル名＋サイズ一致
+  // （端末スキャンと登録フォルダで同じ実ファイルが二重に出る場合）。
+  // メタデータが豊富な方（端末スキャン）を残す。
+  function dedupeTracks(list) {
+    var seen = {}, out = [];
+    (list || []).forEach(function (t) {
+      if (!t) return;
+      var keys = [];
+      if (t.uriKey) keys.push("u:" + t.uriKey);
+      if (t.name && t.size > 0)
+        keys.push("ns:" + t.name.toLowerCase() + "|" + t.size);
+      var dupAt = -1;
+      for (var i = 0; i < keys.length; i++)
+        if (seen[keys[i]] != null) { dupAt = seen[keys[i]]; break; }
+      if (dupAt >= 0) {
+        var cur = out[dupAt];
+        var score = function (x) {
+          return (x.artist ? 1 : 0) + (x.album ? 1 : 0)
+            + (x.durationSec > 0 ? 1 : 0);
+        };
+        if (score(t) > score(cur)) out[dupAt] = t;
+        return;
+      }
+      keys.forEach(function (k) { seen[k] = out.length; });
+      out.push(t);
+    });
+    return out;
+  }
+  function filterTracks(list, query) {
+    var q = String(query || "").trim().toLowerCase();
+    if (!q) return (list || []).slice();
+    return (list || []).filter(function (t) {
+      return [t.title, t.name, t.artist, t.album, t.folder]
+        .join("\n").toLowerCase().indexOf(q) >= 0;
+    });
+  }
+  function sortTracks(list) {
+    return (list || []).slice().sort(function (a, b) {
+      var ka = (a.artist || "") + "\n" + (a.album || "") + "\n"
+        + (a.title || a.name || "");
+      var kb = (b.artist || "") + "\n" + (b.album || "") + "\n"
+        + (b.title || b.name || "");
+      return ka.localeCompare(kb, "ja");
+    });
+  }
+  // type: folder / album / artist。空の値は「不明な〜」にまとめる。
+  function groupTracks(list, type) {
+    var unknown = type === "album" ? "不明なアルバム"
+      : type === "artist" ? "不明なアーティスト" : "フォルダ不明";
+    var map = {}, order = [];
+    (list || []).forEach(function (t) {
+      var key = String(t[type] || "").trim() || unknown;
+      if (!map[key]) {
+        map[key] = { key: key, label: key, tracks: [] };
+        order.push(key);
+      }
+      map[key].tracks.push(t);
+    });
+    var groups = order.map(function (k) { return map[k]; });
+    groups.sort(function (a, b) {
+      if (a.key === unknown) return 1;
+      if (b.key === unknown) return -1;
+      return a.key.localeCompare(b.key, "ja");
+    });
+    groups.forEach(function (g) { g.count = g.tracks.length; });
+    return groups;
+  }
+  // アルバム単位のグループ。同じアルバム名でもアーティストが
+  // 違えば別アルバムとして分ける。収録曲はトラック番号順。
+  function groupAlbums(list) {
+    var map = {}, order = [];
+    (list || []).forEach(function (t) {
+      var album = String(t.album || "").trim() || "不明なアルバム";
+      var key = album + "\n" + String(t.artist || "").trim();
+      if (!map[key]) {
+        map[key] = { key: key, label: album,
+          artist: String(t.artist || "").trim(), tracks: [] };
+        order.push(key);
+      }
+      map[key].tracks.push(t);
+    });
+    var groups = order.map(function (k) { return map[k]; });
+    groups.forEach(function (g) {
+      g.tracks.sort(function (a, b) {
+        var d = (a.trackNo || 999) - (b.trackNo || 999);
+        if (d) return d;
+        return String(a.title || a.name)
+          .localeCompare(String(b.title || b.name), "ja");
+      });
+      g.count = g.tracks.length;
+      // ジャケット取得に使う代表曲（アルバムアート優先）
+      g.artTrack = null;
+      for (var i = 0; i < g.tracks.length; i++)
+        if (g.tracks[i].albumId > 0) { g.artTrack = g.tracks[i]; break; }
+      if (!g.artTrack)
+        for (var j = 0; j < g.tracks.length; j++)
+          if (g.tracks[j].nativeId) { g.artTrack = g.tracks[j]; break; }
+    });
+    groups.sort(function (a, b) {
+      if (a.label === "不明なアルバム") return 1;
+      if (b.label === "不明なアルバム") return -1;
+      return (a.label + "\n" + a.artist)
+        .localeCompare(b.label + "\n" + b.artist, "ja");
+    });
+    return groups;
+  }
+  function folderLeaf(folder) {
+    var parts = String(folder || "").split("/").filter(Boolean);
+    return parts.length ? parts[parts.length - 1] : "";
+  }
   var RELEASE_NOTES = [
+    { versionCode: 110, versionName: "1.1.0", notes: [
+      "端末の音楽をスキャンしてライブラリに表示（曲名・アーティスト・アルバム・長さ・フォルダ）",
+      "フォルダ別／アルバム別／アーティスト別表示と検索",
+      "アルバムジャケット表示（アルバム一覧・アルバム詳細・再生中画面）",
+      "音楽フォルダの登録（再起動後も使えます）",
+      "プレイリストへの追加、キューへの追加"
+    ] },
     { versionCode: 100, versionName: "1.0.0", notes: [
       "PureTone初版。高精度DSP音楽プレイヤー",
       "10バンドEQ（プリセット＋カスタム）・クロスフィード・ノーマライズ",
@@ -320,6 +472,11 @@
     parseAudioHeader: parseAudioHeader,
     formatAudioInfo: formatAudioInfo,
     isLosslessFileName: isLosslessFileName,
+    normalizeLibraryTrack: normalizeLibraryTrack,
+    trackKey: trackKey, dedupeTracks: dedupeTracks,
+    filterTracks: filterTracks, sortTracks: sortTracks,
+    groupTracks: groupTracks, groupAlbums: groupAlbums,
+    folderLeaf: folderLeaf,
     RELEASE_NOTES: RELEASE_NOTES,
     pendingReleaseNotes: pendingReleaseNotes
   };
