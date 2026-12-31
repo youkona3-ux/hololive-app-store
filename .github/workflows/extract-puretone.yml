@@ -1,0 +1,45 @@
+name: Extract PureTone (temporary)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/extract-puretone.yml'
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract PureTone package and clean up
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eux
+          unzip -l episode-store-puretone.zip
+          rm -rf /tmp/puretone-extract
+          mkdir -p /tmp/puretone-extract
+          unzip -o episode-store-puretone.zip -d /tmp/puretone-extract
+          rm -rf /tmp/puretone-extract/__MACOSX
+          find /tmp/puretone-extract -name .DS_Store -delete
+          SRC=/tmp/puretone-extract
+          if [ "$(find "$SRC" -mindepth 1 -maxdepth 1 | wc -l)" -eq 1 ]; then
+            only=$(find "$SRC" -mindepth 1 -maxdepth 1)
+            if [ -d "$only" ] && { [ -f "$only/puretone.html" ] || [ -f "$only/index.html" ]; }; then
+              SRC="$only"
+            fi
+          fi
+          cp -a "$SRC"/. ./
+          rm -f episode-store-puretone.zip .github/workflows/extract-puretone.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git diff --cached --quiet && { echo 'No changes to commit'; exit 1; }
+          git commit -m "Add PureTone to EPISODE STORE"
+          git push
+          gh workflow run pages.yml --ref main
