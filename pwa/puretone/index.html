@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>PureTone</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#0b1116;color:#e8f1f2;
+ font-family:"Noto Sans JP",sans-serif;overflow-x:hidden}
+header{position:fixed;top:0;left:0;right:0;z-index:20;background:#0e171d;
+ border-bottom:1px solid #1d2c35;padding:10px 16px;display:flex;
+ align-items:baseline;gap:10px}
+header h1{font-size:20px;margin:0;letter-spacing:1px;color:#2ee6c8}
+header .sub{font-size:11px;color:#8fa8b3}
+#verLabel{margin-left:auto;font-size:11px;color:#8fa8b3}
+main{padding:64px 14px 96px;max-width:760px;margin:0 auto}
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;
+ background:#0e171d;border-top:1px solid #1d2c35}
+.tabs button{flex:1;background:none;border:none;color:#8fa8b3;
+ padding:12px 0 14px;font-size:13px;cursor:pointer}
+.tabs button.on{color:#2ee6c8;font-weight:700}
+.card{background:#121e26;border:1px solid #1d2c35;border-radius:16px;
+ padding:16px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 10px;color:#bfe9e0}
+.note{font-size:12px;color:#8fa8b3;line-height:1.7}
+.btn{display:inline-block;background:#0e9f86;color:#fff;border:none;
+ border-radius:999px;padding:12px 22px;font-size:15px;font-weight:700;
+ cursor:pointer;margin:4px 4px 4px 0}
+.btn.sub{background:#1a2b35;color:#bfe9e0;border:1px solid #2a404d}
+.btn.small{padding:8px 14px;font-size:13px}
+.btn.on{background:#2ee6c8;color:#06231d}
+.nowTitle{font-size:20px;font-weight:700;line-height:1.4;word-break:break-all}
+.nowInfo{font-size:12px;color:#2ee6c8;margin-top:4px}
+.bigPlay{width:92px;height:92px;border-radius:50%;border:none;
+ background:#2ee6c8;color:#06231d;font-size:38px;cursor:pointer;
+ box-shadow:0 6px 24px rgba(46,230,200,.35)}
+.ctl{display:flex;align-items:center;justify-content:center;gap:18px;
+ margin:16px 0 6px}
+.ctl .side{width:56px;height:56px;border-radius:50%;border:1px solid #2a404d;
+ background:#1a2b35;color:#e8f1f2;font-size:20px;cursor:pointer}
+.toggles{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+input[type=range]{width:100%;accent-color:#2ee6c8;height:32px}
+.times{display:flex;justify-content:space-between;font-size:12px;color:#8fa8b3}
+.track{display:flex;align-items:center;gap:10px;padding:12px 8px;
+ border-bottom:1px solid #1d2c35;cursor:pointer}
+.track.playing{background:#14303a;border-radius:10px}
+.track .t{flex:1;min-width:0}
+.track .name{font-size:15px;white-space:nowrap;overflow:hidden;
+ text-overflow:ellipsis}
+.track .meta{font-size:11px;color:#8fa8b3}
+.heart{background:none;border:none;font-size:20px;color:#5b7482;cursor:pointer;
+ padding:6px}
+.heart.on{color:#ff5c8a}
+.eqRow{display:flex;align-items:center;gap:10px;margin:2px 0}
+.eqRow label{width:52px;font-size:12px;color:#bfe9e0;text-align:right}
+.eqRow .val{width:58px;font-size:12px;color:#2ee6c8}
+canvas{width:100%;display:block;background:#0a141a;border-radius:12px}
+select,input[type=text],input[type=search]{background:#0a141a;color:#e8f1f2;
+ border:1px solid #2a404d;border-radius:10px;padding:10px;font-size:14px;
+ width:100%}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;
+ padding:10px 0;border-bottom:1px solid #1d2c35}
+.row:last-child{border-bottom:none}
+.row .lab{font-size:14px}
+.row .desc{font-size:11px;color:#8fa8b3;margin-top:2px;line-height:1.6}
+.switch{position:relative;width:52px;height:30px;flex:none}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;
+ cursor:pointer;z-index:2}
+.switch i{position:absolute;inset:0;background:#2a404d;border-radius:999px;
+ transition:.2s}
+.switch i:after{content:"";position:absolute;left:3px;top:3px;width:24px;
+ height:24px;border-radius:50%;background:#e8f1f2;transition:.2s}
+.switch input:checked+i{background:#0e9f86}
+.switch input:checked+i:after{left:25px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{background:#1a2b35;color:#bfe9e0;border:1px solid #2a404d;
+ border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer}
+.seg button.on{background:#2ee6c8;color:#06231d;font-weight:700}
+#popupWrap{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;
+ align-items:center;justify-content:center;z-index:50;padding:20px}
+#popup{background:#121e26;border-radius:16px;padding:20px;max-width:440px;
+ width:100%}
+#popup h3{margin:0 0 10px}
+.empty{text-align:center;color:#8fa8b3;padding:36px 10px;line-height:1.8}
+</style><link rel="manifest" href="manifest.webmanifest">
+<script>
+window.__pwaInstallEvent=null;
+window.addEventListener('beforeinstallprompt',function(e){
+ e.preventDefault();
+ window.__pwaInstallEvent=e;
+ if(window.__pwaInstallReady)window.__pwaInstallReady();
+});
+</script>
+<meta name="theme-color" content="#0b1116">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="PureTone">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+</head><body>
+<header><h1>PureTone</h1><span class="sub">ピュアトーン</span>
+<div id="verLabel">v1.0.0</div></header>
+<div id="pwaNotice" style="display:block;background:#2a1a12;border:1px solid #8a5a2b;color:#f4c98a;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.6;margin:70px 14px -56px;position:relative;z-index:5">PWA版（β）: ネイティブDSP（64ビット処理・オーバーサンプリング・FIR）とUSB DACダイレクト出力は使えません。再生・EQ・スペクトラム表示は利用できます。<button type="button" onclick="document.getElementById('pwaNotice').style.display='none'" style="float:right;background:none;border:none;color:#f4c98a;font-size:14px;cursor:pointer">✕</button></div>
+<main id="main"></main>
+<nav class="tabs" id="tabs"></nav>
+<div id="popupWrap"><div id="popup"></div></div>
+<script src="roster.js"></script>
+<script src="birthdays.js"></script>
+<script src="logic.js"></script>
+<script>
+"use strict";
+var APP_NAME="PureTone",APP_VERSION_CODE=100,APP_VERSION_NAME="1.0.0";
+var DEFAULT_UPDATE_MANIFEST_URL=
+ "https://youkona3-ux.github.io/hololive-app-store/puretone/update.json";
+var L=window.PureToneLogic,D=window.PureToneData;
+function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,
+ function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;",
+ "'":"&#39;"}[c];});}
+function load(k,d){try{var v=localStorage.getItem(k);
+ return v?JSON.parse(v):d;}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var state={tab:"now",tracks:[],current:-1,playing:false,paused:false,
+ shuffle:false,repeat:0,shuffleOrder:null,search:"",
+ favorites:load("favoritesV1",{}),playlists:load("playlistsV1",[]),
+ settings:L.normalizeSettings(load("settingsV1",{})),
+ positionSec:0,durationSec:0,engineUsed:"",audioInfo:"",
+ usbMsg:"",nativeInfo:null};
+function persistSettings(){save("settingsV1",state.settings);applyDsp();}
+function cur(){return state.tracks[state.current]||null;}
+// ---- 再生エンジン -------------------------------------------------
+function nativeAvailable(){
+ return !!(window.AndroidAudio&&AndroidAudio.engineInfo);}
+function useNative(){
+ if(!nativeAvailable())return false;
+ if(state.settings.engine==="web")return false;
+ try{var info=JSON.parse(AndroidAudio.engineInfo());
+  state.nativeInfo=info;return !!info.native;}catch(e){return false;}
+}
+function applyDsp(){
+ var s=state.settings;
+ if(nativeAvailable()){
+  try{AndroidAudio.setDsp(JSON.stringify({
+   gains:s.gains,precision:s.precision,use64:s.use64,
+   oversample:s.oversample,fir:s.fir,normalize:s.normalize,
+   crossfeed:s.crossfeed,
+   masterGain:Math.pow(10,s.masterGainDb/20),
+   usbDirect:s.usbDirect,fade:s.fadeSec}));}catch(e){}
+ }
+ applyWebDsp();
+}
+// Web Audio エンジン（PWA・フォールバック）
+var AC=null,audioEl=null,analyser=null,eqNodes=[],masterNode=null,
+ compNode=null,srcNode=null;
+function ensureWeb(){
+ if(AC)return true;
+ try{
+  AC=new (window.AudioContext||window.webkitAudioContext)();
+  audioEl=new Audio();audioEl.preload="auto";
+  srcNode=AC.createMediaElementSource(audioEl);
+  var node=srcNode;eqNodes=[];
+  D.EQ_BANDS.forEach(function(b,i){
+   var f=AC.createBiquadFilter();
+   f.type=i===0?"lowshelf":i===9?"highshelf":"peaking";
+   f.frequency.value=b.hz;f.Q.value=1.0;
+   f.gain.value=state.settings.gains[i];
+   node.connect(f);node=f;eqNodes.push(f);});
+  compNode=AC.createDynamicsCompressor();
+  masterNode=AC.createGain();
+  analyser=AC.createAnalyser();analyser.fftSize=2048;
+  node.connect(compNode);compNode.connect(masterNode);
+  masterNode.connect(analyser);analyser.connect(AC.destination);
+  audioEl.addEventListener("ended",function(){onTrackEnded();});
+  audioEl.addEventListener("timeupdate",function(){
+   state.positionSec=audioEl.currentTime||0;
+   state.durationSec=audioEl.duration||0;updateProgress();
+   maybeCrossfade();});
+  audioEl.addEventListener("loadedmetadata",function(){
+   state.durationSec=audioEl.duration||0;updateProgress();});
+  applyWebDsp();return true;
+ }catch(e){return false;}
+}
+function applyWebDsp(){
+ if(!AC)return;
+ var s=state.settings;
+ eqNodes.forEach(function(f,i){f.gain.value=s.gains[i];});
+ if(masterNode)masterNode.gain.value=
+  Math.pow(10,s.masterGainDb/20);
+ if(compNode){ // ノーマライズ近似（コンプレッサー）
+  compNode.threshold.value=s.normalize?-18:0;
+  compNode.ratio.value=s.normalize?4:1;}
+}
+var crossfadeDone=false;
+function maybeCrossfade(){
+ var s=state.settings;
+ if(!audioEl||crossfadeDone||s.crossfadeSec<=0)return;
+ if(state.durationSec>0&&
+  state.durationSec-state.positionSec<=s.crossfadeSec){
+  crossfadeDone=true;
+  var t0=AC.currentTime,g=masterNode.gain;
+  g.cancelScheduledValues(t0);
+  g.setValueAtTime(g.value,t0);
+  g.linearRampToValueAtTime(0.0001,t0+s.crossfadeSec);
+ }
+}
+function playTrack(idx){
+ if(idx<0||idx>=state.tracks.length)return;
+ state.current=idx;state.positionSec=0;state.durationSec=0;
+ crossfadeDone=false;
+ var t=cur();
+ if(useNative()&&t.nativeId){
+  state.engineUsed="native";
+  applyDsp();AndroidAudio.play(t.nativeId);
+  state.playing=true;state.paused=false;
+ }else if(t.file&&ensureWeb()){
+  state.engineUsed="web";
+  if(AC.state==="suspended")AC.resume();
+  if(audioEl.src&&audioEl.src.indexOf("blob:")===0)
+   URL.revokeObjectURL(audioEl.src);
+  audioEl.src=URL.createObjectURL(t.file);
+  applyWebDsp();
+  var g=masterNode.gain;g.cancelScheduledValues(AC.currentTime);
+  var base=Math.pow(10,state.settings.masterGainDb/20);
+  if(state.settings.fadeSec>0){
+   g.setValueAtTime(0.0001,AC.currentTime);
+   g.linearRampToValueAtTime(base,
+    AC.currentTime+state.settings.fadeSec);
+  }else g.setValueAtTime(base,AC.currentTime);
+  audioEl.play();
+  state.playing=true;state.paused=false;
+  readHeaderInfo(t);
+ }else{
+  showPopup("<h3>再生できません</h3><div class=note>"
+   +"この曲のファイルにアクセスできません。ライブラリから"
+   +"選び直してください。</div>"
+   +'<button class="btn" onclick="closePopup()">閉じる</button>');
+  return;
+ }
+ if(state.shuffle)
+  state.shuffleOrder=L.makeShuffleOrder(state.tracks.length,idx);
+ render();
+}
+function readHeaderInfo(t){
+ if(!t.file||!t.file.slice)return;
+ t.file.slice(0,65536).arrayBuffer().then(function(buf){
+  var info=L.parseAudioHeader(new Uint8Array(buf));
+  state.audioInfo=info?L.formatAudioInfo(info):"";
+  var el=document.getElementById("audioInfo");
+  if(el)el.textContent=state.audioInfo;
+ }).catch(function(){});
+}
+function togglePlay(){
+ if(state.current<0){if(state.tracks.length)playTrack(0);return;}
+ if(state.engineUsed==="native"&&nativeAvailable()){
+  if(state.playing&&!state.paused){AndroidAudio.pause();
+   state.paused=true;}
+  else{AndroidAudio.resume();state.paused=false;state.playing=true;}
+ }else if(audioEl){
+  if(audioEl.paused){if(AC&&AC.state==="suspended")AC.resume();
+   audioEl.play();state.paused=false;state.playing=true;}
+  else{audioEl.pause();state.paused=true;}
+ }
+ render();
+}
+function stopAll(){
+ if(nativeAvailable())try{AndroidAudio.stop();}catch(e){}
+ if(audioEl){audioEl.pause();}
+ state.playing=false;state.paused=false;render();
+}
+function step(dir){
+ var n=L.nextIndex(state.current,state.tracks.length,
+  dir>0?state.repeat:0,state.shuffle?state.shuffleOrder:null,dir);
+ if(n<0){stopAll();return;}
+ playTrack(n);
+}
+function onTrackEnded(){
+ var n=L.nextIndex(state.current,state.tracks.length,
+  state.repeat,state.shuffle?state.shuffleOrder:null,1);
+ if(n<0){state.playing=false;state.paused=false;render();return;}
+ playTrack(n);
+}
+function seekTo(ratio){
+ if(state.engineUsed==="native"&&nativeAvailable())
+  AndroidAudio.seek(ratio);
+ else if(audioEl&&audioEl.duration)
+  audioEl.currentTime=audioEl.duration*ratio;
+}
+// ネイティブからのコールバック
+window.nativeTracksChosen=function(json){
+ try{var arr=JSON.parse(json);
+  arr.forEach(function(t){state.tracks.push(
+   {id:t.id,nativeId:t.id,name:t.name});});
+  if(state.tab!=="library")state.tab="library";
+  render();
+ }catch(e){}
+};
+window.nativePickFailed=function(){};
+window.nativePlayStarted=function(id,rate,ch){
+ state.audioInfo=(rate/1000)+"kHz / "+(ch===2?"ステレオ":ch+"ch")
+  +"（ネイティブDSP）";
+ var el=document.getElementById("audioInfo");
+ if(el)el.textContent=state.audioInfo;
+};
+window.nativePlayFailed=function(){
+ state.playing=false;
+ showPopup("<h3>再生に失敗しました</h3><div class=note>"
+  +"このファイル形式は端末で再生できない可能性があります。</div>"
+  +'<button class="btn" onclick="closePopup()">閉じる</button>');
+ render();
+};
+window.nativeTrackEnded=function(){onTrackEnded();};
+window.nativeUsbRouted=function(ok,name,rate){
+ state.usbMsg=ok?("USB DACへ出力中: "+name+" / "+(rate/1000)+"kHz")
+  :"USB DACへの切替に失敗しました";
+ render();
+};
+setInterval(function(){
+ if(state.engineUsed==="native"&&state.playing&&nativeAvailable()){
+  try{var st=JSON.parse(AndroidAudio.state());
+   state.positionSec=st.positionSec;state.durationSec=st.durationSec;
+   updateProgress();}catch(e){}
+ }
+},500);
+function updateProgress(){
+ var bar=document.getElementById("seekBar");
+ var pos=document.getElementById("posTime");
+ var dur=document.getElementById("durTime");
+ if(bar&&state.durationSec>0&&document.activeElement!==bar)
+  bar.value=Math.round(state.positionSec/state.durationSec*1000);
+ if(pos)pos.textContent=L.formatTime(state.positionSec);
+ if(dur)dur.textContent=L.formatTime(state.durationSec);
+}
+// ---- ファイル追加 -------------------------------------------------
+function addFiles(fileList){
+ var added=0;
+ Array.prototype.forEach.call(fileList,function(f){
+  if(!/\.(flac|wav|wave|mp3|m4a|aac|ogg|opus|aif|aiff)$/i.test(f.name)
+   &&(f.type||"").indexOf("audio")!==0)return;
+  state.tracks.push({id:"web"+Date.now()+"_"+added,file:f,
+   name:f.name,size:f.size});
+  added++;
+ });
+ if(added){state.tab="library";render();}
+}
+window.pickNative=function(){
+ if(nativeAvailable())AndroidAudio.pickFiles();
+ else document.getElementById("fileInput").click();
+};
+window.onFiles=function(input){addFiles(input.files);input.value="";};
+window.onFolder=function(input){addFiles(input.files);input.value="";};
+window.toggleFav=function(i){
+ var name=state.tracks[i].name;
+ if(state.favorites[name])delete state.favorites[name];
+ else state.favorites[name]=1;
+ save("favoritesV1",state.favorites);render();
+};
+window.removeTrack=function(i){
+ if(i===state.current)stopAll();
+ state.tracks.splice(i,1);
+ if(state.current>i)state.current--;
+ render();
+};
+window.clearLibrary=function(){stopAll();state.tracks=[];
+ state.current=-1;render();};
+window.savePlaylist=function(){
+ var name=prompt("プレイリスト名（曲名の一覧を保存します）");
+ if(!name)return;
+ state.playlists.push({name:name,
+  tracks:state.tracks.map(function(t){return t.name;})});
+ save("playlistsV1",state.playlists);render();
+};
+window.deletePlaylist=function(i){
+ state.playlists.splice(i,1);save("playlistsV1",state.playlists);
+ render();
+};
+// ---- 描画 ---------------------------------------------------------
+var TABS=[["now","再生中"],["library","ライブラリ"],["eq","EQ"],
+ ["settings","設定"]];
+function renderTabs(){
+ document.getElementById("tabs").innerHTML=TABS.map(function(t){
+  return '<button class="'+(state.tab===t[0]?"on":"")
+   +'" onclick="setTab(\''+t[0]+'\')">'+t[1]+"</button>";
+ }).join("");
+}
+window.setTab=function(t){state.tab=t;render();};
+function render(){
+ renderTabs();
+ var m=document.getElementById("main");
+ if(state.tab==="now")m.innerHTML=viewNow();
+ else if(state.tab==="library")m.innerHTML=viewLibrary();
+ else if(state.tab==="eq")m.innerHTML=viewEq();
+ else m.innerHTML=viewSettings();
+ if(state.tab==="now"){drawSpectrum();updateProgress();}
+ if(state.tab==="eq")drawEqCurve();
+}
+function viewNow(){
+ var t=cur();
+ var h='<div class="card">';
+ if(!t){
+  h+='<div class="empty">曲が選ばれていません。<br>'
+   +'ライブラリから音楽ファイルを追加してください。</div>'
+   +'<div style="text-align:center">'
+   +'<button class="btn" onclick="setTab(\'library\')">'
+   +'ライブラリへ</button></div>';
+ }else{
+  h+='<div class="nowTitle">'+esc(L.trackTitle(t.name))+"</div>"
+   +'<div class="nowInfo" id="audioInfo">'+esc(state.audioInfo)
+   +"</div>"
+   +(state.usbMsg?'<div class="note">'+esc(state.usbMsg)+"</div>":"")
+   +'<canvas id="spectrum" width="680" height="180" '
+   +'style="margin-top:12px"></canvas>'
+   +'<div class="note" id="specNote"></div>'
+   +'<input type="range" id="seekBar" min="0" max="1000" value="0" '
+   +'onchange="seekTo(this.value/1000)">'
+   +'<div class="times"><span id="posTime">0:00</span>'
+   +'<span id="durTime">0:00</span></div>'
+   +'<div class="ctl">'
+   +'<button class="side" onclick="step(-1)" aria-label="前の曲">'
+   +"⏮</button>"
+   +'<button class="bigPlay" onclick="togglePlay()" '
+   +'aria-label="再生・一時停止">'
+   +(state.playing&&!state.paused?"⏸":"▶")+"</button>"
+   +'<button class="side" onclick="step(1)" aria-label="次の曲">'
+   +"⏭</button></div>"
+   +'<div class="toggles">'
+   +'<button class="btn small sub'+(state.shuffle?" on":"")
+   +'" onclick="toggleShuffle()">シャッフル'
+   +(state.shuffle?" ON":"")+"</button>"
+   +'<button class="btn small sub'+(state.repeat?" on":"")
+   +'" onclick="cycleRepeat()">リピート: '
+   +["なし","全曲","一曲"][state.repeat]+"</button>"
+   +'<button class="btn small sub" onclick="stopAll()">停止</button>'
+   +"</div>";
+ }
+ h+="</div>";
+ if(state.tracks.length){
+  h+='<div class="card"><h2>再生キュー（'+state.tracks.length
+   +'曲）</h2>'+trackListHtml(state.tracks)+"</div>";
+ }
+ return h;
+}
+window.toggleShuffle=function(){
+ state.shuffle=!state.shuffle;
+ state.shuffleOrder=state.shuffle
+  ?L.makeShuffleOrder(state.tracks.length,state.current):null;
+ render();
+};
+window.cycleRepeat=function(){state.repeat=(state.repeat+1)%3;render();};
+function trackListHtml(list){
+ return list.map(function(t){
+  var i=state.tracks.indexOf(t);
+  var fav=!!state.favorites[t.name];
+  return '<div class="track'+(i===state.current?" playing":"")
+   +'" onclick="playTrack('+i+')">'
+   +'<div class="t"><div class="name">'
+   +(i===state.current?"♪ ":"")+esc(L.trackTitle(t.name))+"</div>"
+   +'<div class="meta">'+esc(t.name)
+   +(L.isLosslessFileName(t.name)?" ・ ロスレス":"")+"</div></div>"
+   +'<button class="heart'+(fav?" on":"")
+   +'" onclick="event.stopPropagation();toggleFav('+i
+   +')" aria-label="お気に入り">'+(fav?"♥":"♡")+"</button>"
+   +'<button class="heart" onclick="event.stopPropagation();'
+   +'removeTrack('+i+')" aria-label="削除">✕</button></div>';
+ }).join("");
+}
+function viewLibrary(){
+ var h='<div class="card"><h2>音楽ファイルを追加</h2>'
+  +'<button class="btn" onclick="pickNative()">ファイルを選ぶ</button>'
+  +'<button class="btn sub" onclick="document.getElementById('
+  +"'folderInput').click()\">フォルダを選ぶ</button>"
+  +'<input type="file" id="fileInput" accept="audio/*,.flac,.wav,.mp3,.m4a,.aac,.ogg,.opus" multiple style="display:none" onchange="onFiles(this)">'
+  +'<input type="file" id="folderInput" webkitdirectory multiple style="display:none" onchange="onFolder(this)">'
+  +'<div class="note">FLAC / WAV / MP3 / AAC などに対応。'
+  +'ファイルは端末内でのみ再生され、送信されません。'
+  +'再起動後は選び直しが必要です（ブラウザの制限）。</div></div>';
+ h+='<div class="card"><h2>ライブラリ（'+state.tracks.length
+  +'曲）</h2>'
+  +'<input type="search" placeholder="曲名で検索" value="'
+  +esc(state.search)+'" oninput="state.search=this.value;renderLib()">'
+  +'<div id="libList">'+libListHtml()+"</div>"
+  +(state.tracks.length
+   ?'<button class="btn small sub" onclick="savePlaylist()">'
+    +'プレイリストとして保存</button>'
+    +'<button class="btn small sub" onclick="clearLibrary()">'
+    +'すべて消去</button>':"")
+  +"</div>";
+ if(state.playlists.length){
+  h+='<div class="card"><h2>保存したプレイリスト</h2>'
+   +state.playlists.map(function(p,i){
+    return '<div class="row"><div><div class="lab">'+esc(p.name)
+     +'</div><div class="desc">'+p.tracks.length+"曲: "
+     +esc(p.tracks.slice(0,3).map(L.trackTitle).join(" / "))
+     +(p.tracks.length>3?" …":"")+"</div></div>"
+     +'<button class="btn small sub" onclick="deletePlaylist('
+     +i+')">削除</button></div>';
+   }).join("")
+   +'<div class="note">ファイル自体は保存できないため、'
+   +'曲名の一覧のみ保存されます。</div></div>';
+ }
+ return h;
+}
+function libListHtml(){
+ var q=state.search.toLowerCase();
+ var list=state.tracks.filter(function(t){
+  return !q||t.name.toLowerCase().indexOf(q)>=0;});
+ if(!list.length)
+  return '<div class="empty">曲がありません。</div>';
+ return trackListHtml(list);
+}
+window.renderLib=function(){
+ var el=document.getElementById("libList");
+ if(el)el.innerHTML=libListHtml();
+};
+function viewEq(){
+ var s=state.settings;
+ var h='<div class="card"><h2>10バンド イコライザー</h2>'
+  +'<canvas id="eqCurve" width="680" height="200"></canvas>'
+  +'<div class="seg" style="margin:12px 0">'
+  +D.EQ_PRESETS.map(function(p){
+   return '<button class="'+(s.presetId===p.id?"on":"")
+    +'" onclick="applyPreset(\''+p.id+'\')">'+esc(p.name)
+    +"</button>";}).join("")
+  +"</div>"
+  +D.EQ_BANDS.map(function(b,i){
+   return '<div class="eqRow"><label>'+b.label+"</label>"
+    +'<input type="range" min="-12" max="12" step="0.5" value="'
+    +s.gains[i]+'" oninput="setGain('+i+',this.value)">'
+    +'<span class="val" id="gainVal'+i+'">'
+    +(s.gains[i]>0?"+":"")+s.gains[i].toFixed(1)+"dB</span></div>";
+  }).join("")
+  +'<button class="btn small sub" onclick="applyPreset(\'flat\')">'
+  +'リセット</button></div>';
+ h+='<div class="card"><h2>音質処理（DSP）</h2>'
+  +segRow("処理精度","precision",
+   [[0,"標準"],[1,"高精度"],[2,"最高精度"]],
+   "最高精度はCPU負荷・発熱・電池消費が増えます。音切れする場合は下げてください。")
+  +switchRow("64ビット処理","use64",
+   "内部演算を64ビット浮動小数点で行います。")
+  +segRow("オーバーサンプリング","oversample",
+   [[1,"なし"],[2,"2倍"],[4,"4倍"]],
+   "高域の折り返し歪みを抑える処理です（ネイティブ再生時）。")
+  +switchRow("FIR（リニアフェイズ）EQ","fir",
+   "位相ずれの少ないFIR方式。遅延が増えます（ネイティブ再生時）。OFFはIIR（バイクアッド）方式。")
+  +switchRow("音量そろえ（ノーマライズ）","normalize",
+   "曲ごとの音量差を抑えます。")
+  +sliderRow("クロスフィード","crossfeed",0,10,0.5,"",
+   "左右の音を少し混ぜて、スピーカーのような聞こえ方に近づけます。")
+  +sliderRow("マスターゲイン","masterGainDb",-24,12,0.5,"dB",
+   "EQで持ち上げた分は、ここを下げると歪みにくくなります。")
+  +"</div>";
+ return h;
+}
+function segRow(label,key,opts,desc){
+ var s=state.settings;
+ return '<div class="row"><div><div class="lab">'+label
+  +'</div><div class="desc">'+desc+'</div></div>'
+  +'<div class="seg">'+opts.map(function(o){
+   return '<button class="'+(s[key]===o[0]?"on":"")
+    +'" onclick="setSetting(\''+key+"',"+o[0]+')">'+o[1]
+    +"</button>";}).join("")+"</div></div>";
+}
+function switchRow(label,key,desc){
+ return '<div class="row"><div><div class="lab">'+label
+  +'</div><div class="desc">'+desc+'</div></div>'
+  +'<label class="switch"><input type="checkbox" '
+  +(state.settings[key]?"checked":"")
+  +' onchange="setSetting(\''+key+"',this.checked)\"><i></i></label></div>";
+}
+function sliderRow(label,key,min,max,step,unit,desc){
+ return '<div class="row"><div style="flex:1"><div class="lab">'
+  +label+' <span style="color:#2ee6c8">'+state.settings[key]+unit
+  +'</span></div><div class="desc">'+desc+"</div>"
+  +'<input type="range" min="'+min+'" max="'+max+'" step="'+step
+  +'" value="'+state.settings[key]
+  +'" onchange="setSetting(\''+key+"',Number(this.value))\">"
+  +"</div></div>";
+}
+window.setSetting=function(key,val){
+ state.settings[key]=val;persistSettings();render();
+};
+window.applyPreset=function(id){
+ state.settings.presetId=id;
+ state.settings.gains=L.presetGains(id);
+ persistSettings();render();
+};
+window.setGain=function(i,v){
+ state.settings.gains[i]=L.clampGain(v);
+ state.settings.presetId="custom";
+ var el=document.getElementById("gainVal"+i);
+ if(el)el.textContent=(state.settings.gains[i]>0?"+":"")
+  +state.settings.gains[i].toFixed(1)+"dB";
+ persistSettings();drawEqCurve();
+};
+function drawEqCurve(){
+ var c=document.getElementById("eqCurve");if(!c)return;
+ var x=c.getContext("2d"),W=c.width,H=c.height;
+ x.clearRect(0,0,W,H);
+ x.strokeStyle="#1d2c35";x.lineWidth=1;
+ [-12,-6,0,6,12].forEach(function(db){
+  var y=H/2-db/12*(H/2-14);
+  x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke();
+  x.fillStyle="#5b7482";x.font="20px sans-serif";
+  x.fillText((db>0?"+":"")+db,6,y-4);});
+ var gains=state.settings.gains;
+ x.strokeStyle="#2ee6c8";x.lineWidth=4;x.beginPath();
+ gains.forEach(function(g,i){
+  var px=40+i*(W-80)/9,py=H/2-g/12*(H/2-14);
+  if(i===0)x.moveTo(px,py);else x.lineTo(px,py);});
+ x.stroke();
+ gains.forEach(function(g,i){
+  var px=40+i*(W-80)/9,py=H/2-g/12*(H/2-14);
+  x.fillStyle="#2ee6c8";x.beginPath();
+  x.arc(px,py,7,0,7);x.fill();
+  x.fillStyle="#8fa8b3";x.font="18px sans-serif";
+  x.fillText(D.EQ_BANDS[i].label,px-24,H-8);});
+}
+var specTimer=null;
+function drawSpectrum(){
+ var c=document.getElementById("spectrum");if(!c)return;
+ var note=document.getElementById("specNote");
+ if(state.engineUsed==="native"){
+  if(note)note.textContent=
+   "ネイティブDSP再生中はスペクトラム表示に対応していません。";
+ }
+ var x=c.getContext("2d"),W=c.width,H=c.height;
+ function frame(){
+  if(!document.getElementById("spectrum")){
+   cancelAnimationFrame(specTimer);return;}
+  x.clearRect(0,0,W,H);
+  if(analyser&&state.engineUsed==="web"){
+   var data=new Uint8Array(analyser.frequencyBinCount);
+   analyser.getByteFrequencyData(data);
+   var bars=48,bw=W/bars;
+   for(var i=0;i<bars;i++){
+    var idx=Math.floor(Math.pow(i/bars,1.6)*data.length*0.7);
+    var v=data[idx]/255,h=Math.max(3,v*(H-16));
+    x.fillStyle=i<bars*0.6?"#2ee6c8":"#ff5c8a";
+    x.fillRect(i*bw+2,H-h,bw-4,h);
+   }
+  }else{
+   x.fillStyle="#1d2c35";
+   for(var j=0;j<48;j++)
+    x.fillRect(j*(W/48)+2,H-6,W/48-4,3);
+  }
+  specTimer=requestAnimationFrame(frame);
+ }
+ cancelAnimationFrame(specTimer);frame();
+}
+function viewSettings(){
+ var s=state.settings;
+ var info=state.nativeInfo;
+ var engineDesc=nativeAvailable()
+  ?("ネイティブDSP: "+(info&&info.native?"利用可能（ARMv8/NEON64）"
+     :"利用不可（Web Audioで再生）"))
+  :"この環境ではWeb Audioで再生します（PWA版はネイティブDSP・USBダイレクト非対応）。";
+ var h='<div class="card"><h2>再生エンジン</h2>'
+  +'<div class="note">'+esc(engineDesc)+"</div>"
+  +segRow("エンジン","engineStr",[],"")
+  +"</div>";
+ h=h.replace(segRow("エンジン","engineStr",[],""),
+  '<div class="row"><div><div class="lab">エンジン</div>'
+  +'<div class="desc">自動＝ネイティブ優先。Web＝ブラウザ標準処理。</div></div>'
+  +'<div class="seg">'
+  +[["auto","自動"],["native","ネイティブ"],["web","Web"]]
+   .map(function(o){
+    return '<button class="'+(s.engine===o[0]?"on":"")
+     +'" onclick="setSetting(\'engine\',\''+o[0]+'\')">'+o[1]
+     +"</button>";}).join("")+"</div></div>");
+ h+='<div class="card"><h2>つなぎ方・出力</h2>'
+  +sliderRow("フェードイン","fadeSec",0,10,0.5,"秒",
+   "曲の始まりをなめらかにします。")
+  +sliderRow("クロスフェード","crossfadeSec",0,12,0.5,"秒",
+   "曲の終わりで音量を下げます（Web再生時。ネイティブ再生時はフェードインのみ）。")
+  +switchRow("ギャップレス近似","gapless",
+   "次の曲を先読みして曲間の無音を短くします（完全な無音接続は保証されません）。")
+  +switchRow("USB DACダイレクト出力","usbDirect",
+   "USB DAC（HC4等）へ、曲のサンプリング周波数のまま出力します。Androidのミキサーを完全に迂回する排他・ビットパーフェクト転送ではありません。端末やDACにより再サンプリングされる場合があります。")
+  +(state.usbMsg?'<div class="note">'+esc(state.usbMsg)+"</div>":"")
+  +'<button class="btn small sub" onclick="checkUsb()">'
+  +'USB DACの接続を確認</button>'
+  +"</div>";
+ h+='<div class="card"><h2>アップデート</h2>'
+  +'<div class="note" id="updateStatus">'
+  +esc(load("updateStatusV1","")||"")+"</div>"
+  +'<div class="note">現在のバージョン: v'+APP_VERSION_NAME+"</div>"
+  +'<input type="text" id="manifestUrl" placeholder="'
+  +esc(DEFAULT_UPDATE_MANIFEST_URL)+'" value="'
+  +esc(s.updateManifestUrl)+'">'
+  +'<button class="btn small" onclick="saveManifestUrl()">保存して確認</button>'
+  +'<button class="btn small sub" onclick="checkUpdate(true)">今すぐ確認</button>'
+  +'<button class="btn small sub" onclick="resetWebUpdate()">Web更新を破棄</button>'
+  +"</div>";
+ h+='<div class="card"><h2>このアプリについて</h2>'
+  +'<div class="note">PureToneはEPISODE WORKSの音楽プレイヤーです。'
+  +'高精度DSP（10バンドEQ・クロスフィード・ノーマライズ・'
+  +'64ビット処理・オーバーサンプリング・FIR/IIR・ディザ）と'
+  +'分かりやすい画面を目指しています。'
+  +'音質の優劣は環境・機材・設定で変わるため、'
+  +'他製品より優れているとは断定しません。</div></div>';
+ return h;
+}
+window.checkUsb=function(){
+ if(!nativeAvailable()){
+  state.usbMsg="この環境ではUSB DACを確認できません。";
+  render();return;}
+ try{var st=JSON.parse(AndroidAudio.usbStatus());
+  state.usbMsg=st.connected
+   ?"USBオーディオ機器を検出しました。"
+   :"USBオーディオ機器は検出されませんでした。";
+ }catch(e){state.usbMsg="確認に失敗しました。";}
+ render();
+};
+// ---------- 設定・OTA ----------
+function httpGet(url){return new Promise(function(resolve){
+ var done=false;
+ function finish(status,text){if(done)return;done=true;
+  resolve({status:status,text:text});}
+ setTimeout(function(){finish(0,"timeout");},35000);
+ if(window.AndroidHttp){var id="h"+(++httpSeq);
+  httpCbs[id]=function(s,t){finish(s,t);};
+  try{AndroidHttp.request(id,"GET",url,"{}","");}
+  catch(e){finish(0,String(e));}
+ }else{fetch(url).then(function(r){return r.text().then(
+   function(t){finish(r.status,t);});})
+  .catch(function(e){finish(0,String(e));});}});}
+var httpSeq=0,httpCbs={},httpChunks={};
+window.__httpCb=function(id,status,b64){
+ var cb=httpCbs[id];delete httpCbs[id];if(!cb)return;
+ var text="";try{text=decodeURIComponent(escape(atob(b64)));}
+ catch(e){try{text=atob(b64);}catch(e2){}}
+ cb(status,text);};
+window.__httpChunk=function(id,status,idx,total,chunk){
+ var rec=httpChunks[id]||(httpChunks[id]={parts:[],got:0});
+ if(rec.parts[idx]==null){rec.parts[idx]=chunk;rec.got++;}
+ if(rec.got>=total){delete httpChunks[id];
+  window.__httpCb(id,status,rec.parts.join(""));}};
+function openUrl(url){
+ if(window.AndroidShare&&AndroidShare.openUrl(url))return;
+ window.open(url,"_blank");}
+var updateInfo={appVersionCode:APP_VERSION_CODE,
+ appVersionName:APP_VERSION_NAME,webVersionCode:0,webVersionName:""};
+try{if(window.AndroidUpdate&&AndroidUpdate.getInfo)
+ updateInfo=Object.assign(updateInfo,
+  JSON.parse(AndroidUpdate.getInfo()));}catch(e){}
+function setUpdateStatus(msg){
+ try{localStorage.setItem("updateStatusV1",msg);}catch(e){}
+ var el=document.getElementById("updateStatus");
+ if(el)el.textContent=msg;}
+function sha256Hex(text){
+ if(!(window.crypto&&crypto.subtle))return Promise.resolve("");
+ return crypto.subtle.digest("SHA-256",
+  new TextEncoder().encode(text)).then(function(buf){
+   return Array.from(new Uint8Array(buf)).map(function(b){
+    return("0"+b.toString(16)).slice(-2);}).join("");});}
+var dlSending=false;
+function loadDl(){try{return L.normalizeDownloadCountRecord(
+ JSON.parse(localStorage.getItem("downloadCountV1")||"null"));}
+ catch(e){return L.normalizeDownloadCountRecord(null);}}
+function flushDl(){
+ if(dlSending)return Promise.resolve(false);
+ var rec=loadDl();if(!rec.pending.length)return Promise.resolve(true);
+ dlSending=true;var code=rec.pending[0];
+ return httpGet(L.downloadCounterUrl()).then(function(r){
+  dlSending=false;
+  if(r.status===200){save("downloadCountV1",
+   L.completeDownloadCount(loadDl(),code));return flushDl();}
+  return false;}).catch(function(){dlSending=false;return false;});}
+function queueDl(code){
+ if(!(window.AndroidUpdate&&window.AndroidUpdate.applyWebUpdate))
+  return Promise.resolve(false);
+ save("downloadCountV1",L.enqueueDownloadCount(loadDl(),code).record);
+ return flushDl();}
+var updateChecking=false,lastUpdateCheckAt=0;
+function bust(url){return url+(url.indexOf("?")>=0?"&":"?")
+ +"t="+Date.now();}
+window.checkUpdate=function(manual){
+ flushDl();if(updateChecking)return;
+ var url=state.settings.updateManifestUrl
+  ||DEFAULT_UPDATE_MANIFEST_URL;
+ if(!L.isHttpsUrl(url)){setUpdateStatus("URLはhttpsのみ有効です。");
+  return;}
+ updateChecking=true;lastUpdateCheckAt=Date.now();
+ httpGet(bust(url)).then(function(r){
+  if(r.status!==200){updateChecking=false;
+   setUpdateStatus("更新確認に失敗（HTTP "+r.status+"）");return;}
+  var raw;try{raw=JSON.parse(r.text);}catch(e){
+   updateChecking=false;setUpdateStatus("マニフェストが不正です。");
+   return;}
+  var v=L.validateUpdateManifest(raw);
+  if(!v.ok){updateChecking=false;
+   setUpdateStatus("マニフェスト検証エラー: "+v.errors.join(" / "));
+   return;}
+  var d=L.decideUpdate(v.manifest,updateInfo);
+  if(d.webUpdate)applyWebUpdate(d.webUpdate);
+  else{updateChecking=false;setUpdateStatus("最新版です。");}
+  if(d.apkUpdate)showApkNotice(d.apkUpdate);});};
+function applyWebUpdate(web){
+ var files={};
+ setUpdateStatus("Web更新 v"+web.versionName+" を取得中…");
+ Promise.all(web.files.map(function(f){
+  return httpGet(bust(f.url)).then(function(r){
+   if(r.status!==200)throw new Error(f.path+" HTTP "+r.status);
+   return sha256Hex(r.text).then(function(hex){
+    if(hex&&hex!==f.sha256)throw new Error(f.path+" ハッシュ不一致");
+    files[f.path]=r.text;});});}))
+ .then(function(){updateChecking=false;
+  if(window.AndroidUpdate&&AndroidUpdate.applyWebUpdate){
+   var res=AndroidUpdate.applyWebUpdate(
+    JSON.stringify(web),JSON.stringify(files));
+   if(res==="ok"){
+    setUpdateStatus("Web更新を適用しました。再読み込みします。");
+    var guard="webReloaded_"+web.versionCode,done=false;
+    try{done=sessionStorage.getItem(guard)==="1";
+     sessionStorage.setItem(guard,"1");}catch(e){}
+    var counted=queueDl(web.versionCode);
+    if(!done){var reloaded=false;
+     var doReload=function(){if(!reloaded){reloaded=true;
+      location.reload();}};
+     setTimeout(doReload,3000);
+     counted.then(function(){setTimeout(doReload,400);});}
+   }else setUpdateStatus("Web更新の適用に失敗: "+res);
+  }else setUpdateStatus("この環境ではWeb更新を適用できません。");})
+ .catch(function(e){updateChecking=false;
+  setUpdateStatus("Web更新に失敗（現在の版のまま）: "+e.message);});}
+function showPopup(html){
+ document.getElementById("popup").innerHTML=html;
+ document.getElementById("popupWrap").style.display="flex";}
+window.closePopup=function(){
+ document.getElementById("popupWrap").style.display="none";};
+function showApkNotice(apk){
+ var key="apkNoticeShown_"+apk.versionCode;
+ var today=new Date().toDateString();
+ try{if(localStorage.getItem(key)===today)return;}catch(e){}
+ showPopup("<h3>アップデートのお知らせ</h3>"
+  +'<div class="note">新しいバージョン v'+esc(apk.versionName)
+  +" があります。<br>"+esc(apk.releaseNotes||"")+"</div>"
+  +(apk.url?'<button class="btn" onclick="downloadApk(\''
+    +esc(apk.url)+"',"+apk.versionCode+')">ダウンロード</button>':"")
+  +'<button class="btn sub" onclick="laterApk(\''+key
+  +'\')">後で</button>');}
+window.downloadApk=function(url,code){queueDl(code);openUrl(url);};
+window.laterApk=function(key){
+ try{localStorage.setItem(key,new Date().toDateString());}catch(e){}
+ closePopup();};
+window.saveManifestUrl=function(){
+ state.settings.updateManifestUrl=
+  document.getElementById("manifestUrl").value.trim();
+ save("settingsV1",state.settings);checkUpdate(true);};
+window.resetWebUpdate=function(){
+ if(window.AndroidUpdate&&AndroidUpdate.resetWebUpdate
+   &&AndroidUpdate.resetWebUpdate())
+  setUpdateStatus("Web更新を破棄しました。次回起動から同梱版です。");
+ else setUpdateStatus("破棄できませんでした。");};
+document.title=APP_NAME;
+document.getElementById("verLabel").textContent="v"
+ +((updateInfo.webVersionCode>updateInfo.appVersionCode
+   &&updateInfo.webVersionName)?updateInfo.webVersionName
+   :(updateInfo.appVersionName||APP_VERSION_NAME));
+if(nativeAvailable()){
+ try{state.nativeInfo=JSON.parse(AndroidAudio.engineInfo());}
+ catch(e){}
+}
+applyDsp();
+render();
+try{if(window.AndroidUpdate&&AndroidUpdate.bootOk)
+ AndroidUpdate.bootOk();}catch(e){}
+(function(){
+ var cur=Math.max(updateInfo.appVersionCode,
+  updateInfo.webVersionCode||0);
+ var last=load("whatsNewShown",0);
+ var notes=L.pendingReleaseNotes(last,cur);
+ if(notes.length){
+  showPopup("<h3>アップデート内容</h3>"+notes.map(function(n){
+   return '<div class="note"><b>v'+esc(n.versionName)+"</b><br>"
+    +n.notes.map(esc).join("<br>")+"</div>";}).join("")
+   +'<button class="btn" onclick="closePopup()">閉じる</button>');
+  save("whatsNewShown",cur);}})();
+checkUpdate(false);
+document.addEventListener("visibilitychange",function(){
+ if(!document.hidden&&Date.now()-lastUpdateCheckAt>5*60000)
+  checkUpdate(false);});
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+<div id="pwaInstallBanner" role="dialog" aria-label="ホーム画面に追加" style="display:none;position:fixed;left:8px;right:8px;bottom:76px;z-index:10000;background:#fff;border:1px solid #ddd;border-radius:14px;padding:12px;box-shadow:0 6px 24px rgba(0,0,0,.22);color:#222;font-size:13px;line-height:1.5">
+ <div style="display:flex;gap:10px;align-items:center">
+  <img src="icon-192.png" alt="" width="44" height="44" style="border-radius:10px;flex:none">
+  <div style="flex:1;min-width:0"><b>PureToneをホーム画面に追加</b><br>
+  <span id="pwaInstallDesc">ホーム画面から、アプリのようにすぐ起動できます。</span></div>
+ </div>
+ <div id="pwaInstallSteps" style="display:none;margin-top:8px;background:#f6f6f8;border-radius:10px;padding:8px 12px"></div>
+ <div style="display:flex;gap:8px;margin-top:10px">
+  <button id="pwaInstallBtn" type="button" style="flex:1;padding:10px 12px;border:none;border-radius:999px;background:#1d9fd1;color:#fff;font-weight:700;font-size:14px;cursor:pointer">ホーム画面に追加する</button>
+  <button id="pwaInstallClose" type="button" style="padding:10px 16px;border:1px solid #ccc;border-radius:999px;background:#fff;font-size:14px;cursor:pointer">閉じる</button>
+ </div>
+</div>
+<script>
+(function(){
+ var KEY='pwaInstallPromptClosed:puretone';
+ function isStandalone(){
+  return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)
+   ||window.navigator.standalone===true;
+ }
+ var closed=false;
+ try{closed=localStorage.getItem(KEY)==='1';}catch(e){}
+ if(closed||isStandalone())return;
+ var banner=document.getElementById('pwaInstallBanner');
+ var btn=document.getElementById('pwaInstallBtn');
+ var closeBtn=document.getElementById('pwaInstallClose');
+ var steps=document.getElementById('pwaInstallSteps');
+ var desc=document.getElementById('pwaInstallDesc');
+ if(!banner||!btn||!closeBtn)return;
+ var ua=navigator.userAgent||'';
+ var isIOS=/iPhone|iPad|iPod/.test(ua)
+  ||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ var isIOSSafari=isIOS&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+ var isAndroid=/Android/.test(ua);
+ var mode=null; /* 'prompt' | 'ios' | 'generic' */
+ var shown=false;
+ function remember(){try{localStorage.setItem(KEY,'1');}catch(e){}}
+ function hide(){banner.style.display='none';shown=false;}
+ function show(m){
+  if(shown&&mode==='prompt')return;
+  mode=m;shown=true;
+  /* stack above the PWA limitations notice when it is visible */
+  var notice=document.getElementById('pwaNotice');
+  var bottom=76;
+  if(notice&&notice.style.display==='block'&&notice.offsetHeight){
+   bottom=76+notice.offsetHeight+8;
+  }
+  banner.style.bottom=bottom+'px';
+  banner.style.display='block';
+ }
+ window.__pwaInstallReady=function(){
+  if(!isStandalone())show('prompt');
+ };
+ window.addEventListener('appinstalled',function(){remember();hide();});
+ closeBtn.addEventListener('click',function(){remember();hide();});
+ btn.addEventListener('click',function(){
+  if(mode==='prompt'&&window.__pwaInstallEvent){
+   var ev=window.__pwaInstallEvent;
+   window.__pwaInstallEvent=null;
+   ev.prompt();
+   if(ev.userChoice){
+    ev.userChoice.then(function(){remember();hide();})
+     .catch(function(){remember();hide();});
+   }else{remember();hide();}
+   return;
+  }
+  if(steps.style.display==='block'){remember();hide();return;}
+  /* iOS / generic: no programmatic install, show the manual steps */
+  if(mode==='ios'&&isIOSSafari){
+   steps.innerHTML='1. 画面下（iPadは上）の<b>共有ボタン</b>をタップ<br>'
+    +'2. <b>「ホーム画面に追加」</b>を選ぶ<br>'
+    +'3. <b>「追加」</b>をタップ';
+  }else if(mode==='ios'){
+   steps.innerHTML='このブラウザでは追加できない場合があります。<br>'
+    +'ページのURLをコピーして<b>Safari</b>で開き、<b>共有ボタン</b>→<b>「ホーム画面に追加」</b>→<b>「追加」</b>の順に操作してください。';
+  }else{
+   steps.innerHTML='ブラウザの<b>メニュー（︙）</b>から<b>「アプリをインストール」</b>または<b>「ホーム画面に追加」</b>を選んでください。';
+  }
+  steps.style.display='block';
+  desc.textContent='次の手順でホーム画面に追加できます。';
+  btn.textContent='わかりました';
+  show(mode);
+ });
+ /* first-visit decision */
+ setTimeout(function(){
+  if(isStandalone())return;
+  if(window.__pwaInstallEvent){show('prompt');return;}
+  if(isIOS){show('ios');return;}
+  if(isAndroid){
+   /* give beforeinstallprompt a chance to fire first */
+   setTimeout(function(){
+    if(isStandalone()||shown)return;
+    show(window.__pwaInstallEvent?'prompt':'generic');
+   },4000);
+  }
+  /* desktop without beforeinstallprompt: stay hidden;
+     __pwaInstallReady shows the banner if the event arrives later */
+ },800);
+})();
+</script>
+</body>
+</html>
